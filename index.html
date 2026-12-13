@@ -203,9 +203,6 @@
           <h1 class="text-xl xl:text-2xl font-bold tracking-wider text-sky-300 glow-cyan truncate">
             NORAD TACTICAL COMMAND // WOPR SYSTEM ONLINE
           </h1>
-          <span id="autoBadge" class="text-xs px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 tracking-widest shrink-0">
-            AUTO-LOOP: ACTIVE
-          </span>
         </div>
         <div class="flex items-center gap-4 text-xs xl:text-sm text-sky-400/80 mt-0.5">
           <span>CHEYENNE MOUNTAIN COMPLEX // SECTOR 01</span>
@@ -2596,9 +2593,7 @@
       document.getElementById('btnAutoToggle')?.addEventListener('click', (e) => {
         state.autoLoop = !state.autoLoop;
         const btn = e.currentTarget;
-        const badge = document.getElementById('autoBadge');
         if (btn) btn.textContent = state.autoLoop ? 'AUTO: ON' : 'AUTO: OFF';
-        if (badge) badge.textContent = state.autoLoop ? 'AUTO-LOOP: ACTIVE' : 'AUTO-LOOP: PAUSED';
         audio.playBeep(740, 0.06);
       });
 
