@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORAD TACTICAL COMMAND // WOPR SYSTEM ONLINE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #020804;
+      --panel-bg: rgba(3, 14, 18, 0.86);
+      --cyan-main: #38bdf8;
+      --cyan-dim: #0c4a6e;
+      --cyan-glow: rgba(56, 189, 248, 0.45);
+      --amber-main: #f59e0b;
+      --red-main: #ef4444;
+      --green-main: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--cyan-main);
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* CRT Scanlines & Phosphor Vignette */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.34) 50%),
+        radial-gradient(circle at center, transparent 58%, rgba(0, 4, 8, 0.78) 100%);
+      background-size: 100% 3px, 100% 100%;
+    }
+
+    .crt-flicker {
+      animation: crtFlicker 7s infinite;
+    }
+
+    @keyframes crtFlicker {
+      0%, 97%, 100% { opacity: 1; }
+      98% { opacity: 0.96; }
+      99% { opacity: 0.99; }
+    }
+
+    /* Phosphor Glow Utilities */
+    .glow-cyan {
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.7), 0 0 18px rgba(14, 165, 233, 0.35);
+    }
+    .glow-amber {
+      text-shadow: 0 0 8px rgba(245, 158, 11, 0.8), 0 0 18px rgba(245, 158, 11, 0.4);
+    }
+    .glow-red {
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.9), 0 0 24px rgba(239, 68, 68, 0.55);
+    }
+    .glow-green {
+      text-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .panel-frame {
+      background: var(--panel-bg);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow:
+        inset 0 0 22px rgba(14, 165, 233, 0.14),
+        0 0 14px rgba(14, 165, 233, 0.12);
+    }
+
+    .panel-frame-red {
+      border-color: rgba(239, 68, 68, 0.75) !important;
+      box-shadow:
+        inset 0 0 28px rgba(239, 68, 68, 0.25),
+        0 0 20px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    /* DEFCON 1 Flashing Animation */
+    @keyframes defconFlash {
+      0%, 49% {
+        background-color: #ef4444;
+        color: #020804;
+        box-shadow: 0 0 24px #ef4444, inset 0 0 10px #fff;
+      }
+      50%, 100% {
+        background-color: #450a0a;
+        color: #fca5a5;
+        box-shadow: 0 0 6px #ef4444;
+      }
+    }
+    .defcon-1-active {
+      animation: defconFlash 0.65s infinite;
+    }
+
+    @keyframes klaxonBannerPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.78; transform: scale(1.01); }
+    }
+    .klaxon-pulse {
+      animation: klaxonBannerPulse 0.8s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar for Logs (hidden visually, smooth programmatically) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Retro Terminal Cursor */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-block {
+      display: inline-block;
+      width: 9px;
+      height: 1.05em;
+      background-color: #38bdf8;
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blinkCursor 0.8s infinite;
+    }
+
+    /* Glitch effect during WOPR learning climax */
+    @keyframes screenGlitch {
+      0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+      20% { transform: translate(-4px, 2px); filter: hue-rotate(45deg); }
+      40% { transform: translate(4px, -2px); filter: invert(0.08); }
+      60% { transform: translate(-2px, -3px); }
+      80% { transform: translate(3px, 2px); }
+      100% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+    }
+    .glitch-active {
+      animation: screenGlitch 0.18s infinite;
+    }
+
+    /* Control Buttons */
+    .norad-btn {
+      background: rgba(8, 32, 46, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      transition: all 0.15s ease;
+    }
+    .norad-btn:hover, .norad-btn:focus {
+      background: rgba(14, 116, 144, 0.55);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+      outline: none;
+    }
+    .norad-btn:active {
+      transform: scale(0.97);
+    }
+    .norad-btn-danger {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      background: rgba(69, 10, 10, 0.65);
+    }
+    .norad-btn-danger:hover {
+      background: rgba(185, 28, 28, 0.65);
+      border-color: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    }
+  </style>
+</head>
+<body class="crt-flicker flex flex-col w-screen h-screen p-2.5 gap-2.5">
+  <!-- CRT Scanline & Vignette Overlay -->
+  <div class="crt-overlay"></div>
+
+  <!-- TOP BANNER: NORAD Header, Zulu Clock, Scenario Status, 5-Tier DEFCON Bar -->
+  <header id="topBanner" class="panel-frame rounded px-4 py-2 flex items-center justify-between gap-4 shrink-0 h-[76px]">
+    <!-- Left Title & System Status -->
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div class="w-11 h-11 rounded border border-sky-400/60 bg-sky-950/50 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.3)]">
+        <!-- Vector NORAD Radar Emblem -->
+        <svg viewBox="0 0 40 40" class="w-8 h-8 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="20" cy="20" r="16" stroke-opacity="0.5"/>
+          <circle cx="20" cy="20" r="10" stroke-opacity="0.75"/>
+          <circle cx="20" cy="20" r="4"/>
+          <line x1="20" y1="2" x2="20" y2="38" stroke-opacity="0.45"/>
+          <line x1="2" y1="20" x2="38" y2="20" stroke-opacity="0.45"/>
+          <line x1="20" y1="20" x2="32" y2="9" stroke="#38bdf8" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="truncate">
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-xl xl:text-2xl font-bold tracking-wider text-sky-300 glow-cyan truncate">
+            NORAD TACTICAL COMMAND // WOPR SYSTEM ONLINE
+          </h1>
+          <span id="autoBadge" class="text-xs px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 tracking-widest shrink-0">
+            AUTO-LOOP: ACTIVE
+          </span>
+        </div>
+        <div class="flex items-center gap-4 text-xs xl:text-sm text-sky-400/80 mt-0.5">
+          <span>CHEYENNE MOUNTAIN COMPLEX // SECTOR 01</span>
+          <span class="text-sky-600">|</span>
+          <span id="scenarioHeader" class="text-amber-300 tracking-wide truncate">STATUS: PEACETIME AIR &amp; SPACE SURVEILLANCE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Zulu Clock & Telemetry Summary -->
+    <div class="hidden lg:flex items-center gap-5 px-4 py-1 rounded bg-sky-950/35 border border-sky-500/25 shrink-0">
+      <div>
+        <div class="text-[10px] tracking-widest text-sky-400/70">ZULU / UTC TIME</div>
+        <div id="zuluClock" class="text-lg xl:text-xl font-bold text-sky-200 tracking-widest glow-cyan">00:00:00Z</div>
+      </div>
+      <div class="h-7 w-px bg-sky-500/30"></div>
+      <div>
+        <div class="text-[10px] tracking-widest text-sky-400/70">ACTIVE TRACKS</div>
+        <div id="trackCounter" class="text-lg xl:text-xl font-bold text-sky-300 tracking-wider">14 OBJ</div>
+      </div>
+      <div class="h-7 w-px bg-sky-500/30"></div>
+      <div>
+        <div class="text-[10px] tracking-widest text-sky-400/70">SIMULATED MEGATONS</div>
+        <div id="megatonCounter" class="text-lg xl:text-xl font-bold text-amber-400 tracking-wider">0 MT</div>
+      </div>
+    </div>
+
+    <!-- Right 5-Tier DEFCON Indicator Bar -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="text-right mr-2 hidden sm:block">
+        <div class="text-[10px] tracking-widest text-sky-400/75">READINESS</div>
+        <div class="text-xs font-bold tracking-wider text-sky-200">CONDITION</div>
+      </div>
+      <div id="defcon-5" class="defcon-pill px-3 py-1.5 rounded border text-center min-w-[74px] transition-all duration-300">
+        <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
+        <div class="text-lg font-bold leading-tight">5</div>
+      </div>
+      <div id="defcon-4" class="defcon-pill px-3 py-1.5 rounded border text-center min-w-[74px] transition-all duration-300">
+        <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
+        <div class="text-lg font-bold leading-tight">4</div>
+      </div>
+      <div id="defcon-3" class="defcon-pill px-3 py-1.5 rounded border text-center min-w-[74px] transition-all duration-300">
+        <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
+        <div class="text-lg font-bold leading-tight">3</div>
+      </div>
+      <div id="defcon-2" class="defcon-pill px-3 py-1.5 rounded border text-center min-w-[74px] transition-all duration-300">
+        <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
+        <div class="text-lg font-bold leading-tight">2</div>
+      </div>
+      <div id="defcon-1" class="defcon-pill px-3 py-1.5 rounded border text-center min-w-[74px] transition-all duration-300">
+        <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
+        <div class="text-lg font-bold leading-tight">1</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: Top Full-Width Tactical Map (~75%) + Bottom Telemetry & WOPR Dock (~25%) -->
+  <main id="mainWorkspace" class="flex-1 flex flex-col gap-2.5 min-h-0 w-full">
+
+    <!-- TOP STAGE: FULL-WIDTH WORLD TACTICAL MAP CANVAS (~75%) -->
+    <section id="mapContainer" class="panel-frame rounded relative flex-1 min-h-0 w-full overflow-hidden">
+      <canvas id="tacticalCanvas" class="w-full h-full block"></canvas>
+
+      <!-- DEFCON 1 Klaxon Alert Strip (Pinned cleanly to top edge) -->
+      <div id="klaxonBanner" class="hidden absolute top-0 left-0 right-0 z-30 pointer-events-none">
+        <div class="klaxon-pulse bg-red-950/92 border-b-2 border-red-500 px-4 py-1.5 flex items-center justify-between gap-4 shadow-[0_4px_24px_rgba(239,68,68,0.65)]">
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <span class="text-xs xl:text-sm font-bold tracking-widest text-red-200 glow-red">
+              DEFCON 1 // COCKED PISTOL [SIMULATION]
+            </span>
+          </div>
+          <div id="klaxonSubtext" class="text-xs tracking-widest text-amber-300 truncate">
+            WARGAME SIMULATION ACTIVE // SIMULATED STRATEGIC LAUNCHES DETECTED
+          </div>
+          <div class="text-[11px] font-bold tracking-widest text-amber-200 border border-amber-400/70 bg-amber-950/75 px-2.5 py-0.5 rounded shrink-0">
+            SIMULATION MODE // SIOP-6B
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Map Overlay HUD (Compact single status pill, shifts down slightly during DEFCON 1) -->
+      <div id="mapHudTopLeft" class="absolute top-3 left-3 z-20 pointer-events-none transition-all duration-200 flex flex-col gap-1.5">
+        <div class="bg-slate-950/85 border border-sky-500/35 rounded px-2.5 py-1 text-[11px] text-sky-300 flex items-center gap-2 shadow-md">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0"></span>
+          <span id="novaSectorText" class="tracking-wide">WASH / N. VIRGINIA ADIZ: NOMINAL</span>
+        </div>
+        <div class="bg-slate-950/80 border border-sky-500/25 rounded px-2.5 py-1 text-[10px] text-sky-400/90 flex items-center gap-3 shadow-md">
+          <span id="localAdizCount">LOCAL ADIZ: 3 TRACKS</span>
+          <span class="text-sky-600">|</span>
+          <span id="geoTensionIndex">TENSION INDEX: LOW (18%)</span>
+        </div>
+        <div id="simActivePill" class="hidden bg-amber-950/92 border border-amber-400/85 rounded px-2.5 py-1 text-[11px] font-bold text-amber-200 tracking-widest flex items-center gap-2 shadow-[0_0_16px_rgba(245,158,11,0.45)]">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+      <!-- Top-Left Map Overlay HUD (Clean two-line status badge, hides automatically during DEFCON 1 simulation) -->
+      <div id="mapHudTopLeft" class="absolute top-3 left-3 z-20 pointer-events-none transition-all duration-200 flex flex-col gap-1.5">
+        <div class="bg-slate-950/85 border border-sky-500/35 rounded px-2.5 py-1 text-[11px] text-sky-300 flex items-center gap-2 shadow-md">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0"></span>
+          <span id="novaSectorText" class="tracking-wide">WASH / N. VIRGINIA ADIZ: NOMINAL</span>
+        </div>
+        <div class="bg-slate-950/80 border border-sky-500/25 rounded px-2.5 py-1 text-[10px] text-sky-400/90 flex items-center gap-3 shadow-md">
+          <span id="localAdizCount">LOCAL ADIZ: 3 TRACKS</span>
+          <span class="text-sky-600">|</span>
+          <span id="geoTensionIndex">TENSION INDEX: LOW (18%)</span>
+        </div>
+        <div id="simActivePill" class="hidden bg-amber-950/92 border border-amber-400/85 rounded px-2.5 py-1 text-[11px] font-bold text-amber-200 tracking-widest flex items-center gap-2 shadow-[0_0_16px_rgba(245,158,11,0.45)]">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+          <span>WARGAME SIMULATION IN PROGRESS // NO REAL LAUNCHES</span>
+        </div>
+      </div>
+
+      <!-- WOPR Rapid Simulation Compact Bottom-Edge Telemetry Strip -->
+      <div id="simOverlayHud" class="hidden absolute bottom-10 left-3 right-3 z-20 pointer-events-none">
+        <div class="bg-slate-950/90 border border-amber-500/80 rounded px-3.5 py-1.5 shadow-[0_0_22px_rgba(245,158,11,0.35)] flex items-center justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 text-[10px] text-amber-400 tracking-widest">
+              <span id="simModeLabel">WOPR WARGAME SIMULATION</span>
+              <span class="text-amber-600">//</span>
+              <span id="simIterationCounter" class="font-bold text-amber-300">SCENARIO #001</span>
+            </div>
+            <div id="simScenarioName" class="text-xs xl:text-sm font-bold text-red-400 glow-red tracking-wider truncate">
+              USSR FIRST STRIKE // COUNTERFORCE
+            </div>
+          </div>
+          <div class="flex items-center gap-4 shrink-0 text-xs">
+            <div>
+              <span class="text-sky-400/75 block text-[9px] tracking-wider">US CASUALTIES</span>
+              <span id="usCasualties" class="text-red-300 font-bold text-xs xl:text-sm">0.0 MILLION</span>
+            </div>
+            <div class="h-6 w-px bg-amber-500/30"></div>
+            <div>
+              <span class="text-sky-400/75 block text-[9px] tracking-wider">USSR CASUALTIES</span>
+              <span id="ussrCasualties" class="text-red-300 font-bold text-xs xl:text-sm">0.0 MILLION</span>
+            </div>
+            <div class="h-6 w-px bg-amber-500/30"></div>
+            <div>
+              <span class="text-sky-400/75 block text-[9px] tracking-wider">PROJECTED WINNER</span>
+              <span id="simWinner" class="text-amber-300 font-bold text-xs xl:text-sm">COMPUTING...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WOPR End-of-War Philosophy Center Overlay ("A STRANGE GAME...") -->
+      <div id="woprLessonOverlay" class="hidden absolute inset-0 z-30 pointer-events-none flex items-center justify-center bg-slate-950/80">
+        <div class="border-2 border-sky-400/80 bg-slate-950/95 rounded-lg px-8 py-6 max-w-2xl text-center shadow-[0_0_50px_rgba(56,189,248,0.45)] mx-4">
+          <div class="text-xs tracking-[0.35em] text-sky-400 mb-3">WOPR STRATEGIC CONCLUSION</div>
+          <div id="lessonLine1" class="text-2xl xl:text-4xl font-bold text-sky-200 glow-cyan tracking-wider min-h-[1.3em]"></div>
+          <div id="lessonLine2" class="text-xl xl:text-3xl font-bold text-amber-300 glow-amber tracking-wider mt-3 min-h-[1.3em]"></div>
+          <div id="lessonLine3" class="text-sm xl:text-lg text-emerald-300 glow-green tracking-widest mt-5 min-h-[1.3em]"></div>
+        </div>
+      </div>
+
+      <!-- WOPR Tic-Tac-Toe Self-Play Overlay (Triggered periodically after nuclear simulations) -->
+      <div id="ticTacToeOverlay" class="hidden absolute inset-0 z-30 pointer-events-none flex items-center justify-center bg-slate-950/85">
+        <div class="border-2 border-sky-400/85 bg-slate-950/95 rounded-lg px-8 py-6 max-w-xl w-full text-center shadow-[0_0_55px_rgba(56,189,248,0.45)] mx-4">
+          <div class="flex items-center justify-between text-xs tracking-[0.25em] text-amber-300 border-b border-sky-500/35 pb-2 mb-4">
+            <span>GAME: TIC-TAC-TOE</span>
+            <span class="font-bold text-sky-200">NUMBER OF PLAYERS: 0</span>
+          </div>
+
+          <!-- 3x3 Vector Tic-Tac-Toe Grid -->
+          <div id="tttBoard" class="grid grid-cols-3 w-52 h-52 sm:w-60 sm:h-60 mx-auto my-2 border-2 border-sky-400/40 bg-sky-950/20">
+            <div data-cell="0" class="ttt-cell border-r-2 border-b-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="1" class="ttt-cell border-r-2 border-b-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="2" class="ttt-cell border-b-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="3" class="ttt-cell border-r-2 border-b-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="4" class="ttt-cell border-r-2 border-b-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="5" class="ttt-cell border-b-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="6" class="ttt-cell border-r-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="7" class="ttt-cell border-r-2 border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+            <div data-cell="8" class="ttt-cell flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan"></div>
+          </div>
+
+          <div id="tttStatusLine" class="text-xs tracking-[0.22em] text-amber-300 mt-3 min-h-[1.3em]">
+            WOPR SELF-PLAY // ANALYZING OPTIMAL STRATEGY...
+          </div>
+
+          <!-- Scoreboard: Games, X Wins, O Wins, Draws -->
+          <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-sky-500/35 text-xs">
+            <div class="bg-sky-950/45 border border-sky-500/30 rounded py-1.5 px-2">
+              <div class="text-[10px] text-sky-400/80 tracking-wider">GAMES</div>
+              <div id="tttGamesCount" class="text-base sm:text-lg font-bold text-sky-200 glow-cyan">0</div>
+            </div>
+            <div class="bg-sky-950/45 border border-sky-500/30 rounded py-1.5 px-2">
+              <div class="text-[10px] text-sky-400/80 tracking-wider">X WINS</div>
+              <div id="tttXWins" class="text-base sm:text-lg font-bold text-emerald-300">0</div>
+            </div>
+            <div class="bg-sky-950/45 border border-sky-500/30 rounded py-1.5 px-2">
+              <div class="text-[10px] text-sky-400/80 tracking-wider">O WINS</div>
+              <div id="tttOWins" class="text-base sm:text-lg font-bold text-amber-300">0</div>
+            </div>
+            <div class="bg-sky-950/45 border border-sky-500/30 rounded py-1.5 px-2">
+              <div class="text-[10px] text-sky-400/80 tracking-wider">DRAWS</div>
+              <div id="tttDrawsCount" class="text-base sm:text-lg font-bold text-red-300">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Map Coordinate & Sweep Footer (Properly anchored to bottom) -->
+      <div class="absolute bottom-2 left-3 right-3 z-10 pointer-events-none flex items-center justify-between text-[11px] text-sky-400/80 bg-slate-950/80 border border-sky-500/25 rounded px-3 py-1">
+        <span class="truncate">BMEWS: THULE // CLEAR // FYLINGDALES [ONLINE]</span>
+        <span id="radarAzimuthText" class="shrink-0 mx-2">SCAN AZIMUTH: 000.0°</span>
+        <span class="hidden sm:inline shrink-0">SATCOM: DSP-14 NOMINAL</span>
+      </div>
+    </section>
+
+    <!-- BOTTOM TELEMETRY & WOPR TERMINAL DOCK (~25% Height, 3-Column Horizontal Bar) -->
+    <aside id="bottomDock" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 h-[225px] xl:h-[245px] shrink-0 w-full">
+
+      <!-- 1. Active Threat / DEFCON Escalation Log (5 cols) -->
+      <div class="panel-frame rounded p-2.5 flex flex-col lg:col-span-5 min-h-0">
+        <div class="flex items-center justify-between border-b border-sky-500/35 pb-1 mb-1.5 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <h2 class="text-xs font-bold tracking-widest text-sky-200">THREAT &amp; DEFCON EVENT LOG</h2>
+          </div>
+          <span id="eventCountBadge" class="text-[10px] text-sky-400/80">LIVE FEED</span>
+        </div>
+        <div id="threatLogList" class="flex-1 overflow-y-auto no-scrollbar space-y-1.5 text-xs pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 2. WOPR Terminal Output (Retro Teletype) (4 cols) -->
+      <div class="panel-frame rounded p-2.5 flex flex-col lg:col-span-4 min-h-0 bg-[#010a07]/95">
+        <div class="flex items-center justify-between border-b border-sky-500/35 pb-1 mb-1.5 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <h2 class="text-xs font-bold tracking-widest text-sky-200">WOPR TERMINAL // TTY-01</h2>
+          </div>
+          <span class="text-[10px] text-emerald-400 tracking-wider">IMSAI 8080 LINK</span>
+        </div>
+        <div id="woprTerminal" class="flex-1 overflow-y-auto no-scrollbar font-mono text-xs leading-snug text-sky-300 space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 3. Compact Control Strip (TV / Desktop Overrides & Audio Toggle) (3 cols) -->
+      <div class="panel-frame rounded p-2.5 flex flex-col justify-between lg:col-span-3 min-h-0">
+        <div class="flex items-center justify-between gap-1 flex-wrap border-b border-sky-500/25 pb-1.5">
+          <span class="text-[10px] tracking-widest text-sky-400/80 font-bold">CONTROLS</span>
+          <div class="flex items-center gap-1 flex-wrap">
+            <button id="btnIcalConfig" class="norad-btn text-[10px] px-1.5 py-0.5 rounded cursor-pointer border-sky-400/60 text-sky-200" title="Configure iCal Feed URL">
+              📅 ICAL
+            </button>
+            <button id="btnAudioToggle" class="norad-btn text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 cursor-pointer" title="Toggle Retro Synth Audio">
+              <span id="audioIcon">🔇</span>
+              <span id="audioLabel">MUTED</span>
+            </button>
+            <button id="btnAutoToggle" class="norad-btn text-[10px] px-1.5 py-0.5 rounded cursor-pointer border-emerald-500/60 text-emerald-300">
+              AUTO: ON
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] flex-1 pt-1.5">
+          <button id="btnTriggerEvent" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+            + THREAT EVENT
+          </button>
+          <button id="btnEscalate" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+            ▲ ESCALATE DEFCON
+          </button>
+          <button id="btnForceWar" class="norad-btn norad-btn-danger py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+            ☢ FORCE DEFCON 1
+          </button>
+          <button id="btnReset" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+            ↺ RESET DEFCON 5
+          </button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- iCal Feed Configuration Modal (LocalStorage Persistence) -->
+  <div id="icalModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel-frame rounded-lg bg-slate-950/95 p-5 max-w-lg w-full shadow-[0_0_40px_rgba(56,189,248,0.35)]">
+      <div class="flex items-center justify-between border-b border-sky-500/35 pb-2 mb-3">
+        <span class="text-sm font-bold tracking-widest text-sky-200">WOPR SCHEDULE TELEMETRY // DUAL ICAL FEEDS</span>
+        <button id="btnCloseIcalModal" class="text-sky-400 hover:text-white text-sm px-2 cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-sky-300/85 leading-relaxed mb-3">
+        Events from both feeds are merged and analyzed together. Entries save locally in your browser (<code class="text-amber-300">localStorage</code>). Back-to-back or overlapping meetings (&lt;30m gap) escalate DEFCON; open schedule blocks step readiness back down.
+      </p>
+      <label class="block text-[10px] tracking-widest text-sky-400 mb-1">PRIMARY SECRET ICAL (.ICS) URL — FEED 01</label>
+      <input id="icalUrlInput1" type="text" class="w-full bg-slate-900 border border-sky-500/50 rounded px-3 py-2 text-xs text-sky-100 focus:outline-none focus:border-sky-300 mb-2.5" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+      <label class="block text-[10px] tracking-widest text-sky-400 mb-1">SECONDARY SECRET ICAL (.ICS) URL — FEED 02 (OPTIONAL)</label>
+      <input id="icalUrlInput2" type="text" class="w-full bg-slate-900 border border-sky-500/50 rounded px-3 py-2 text-xs text-sky-100 focus:outline-none focus:border-sky-300 mb-3" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+      <div id="icalModalStatus" class="text-[11px] text-amber-300 mb-3 min-h-[1.2em]"></div>
+      <div class="flex items-center justify-end gap-2 text-xs">
+        <button id="btnResetDefaultIcal" class="norad-btn px-3 py-1.5 rounded cursor-pointer">CLEAR FEEDS</button>
+        <button id="btnSaveIcalUrl" class="norad-btn px-4 py-1.5 rounded font-bold border-emerald-400/70 text-emerald-300 cursor-pointer">SAVE &amp; SYNC BOTH</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * WOPR NORAD TACTICAL COMMAND DASHBOARD
+     * Designed for 1920x1080 TV Display (Amazon Silk / Fullscreen Ambient Loop)
+     */
+
+    // =========================================================================
+    // 0. DUAL CALENDAR / ICAL FEED CONFIGURATION (Manual Entry via Settings)
+    // =========================================================================
+    const DEFAULT_ICAL_URLS = [
+      '',
+      ''
+    ];
+    const ICAL_STORAGE_KEY_1 = 'wopr_norad_secret_ical_url_1';
+    const ICAL_STORAGE_KEY_2 = 'wopr_norad_secret_ical_url_2';
+
+    function getActiveIcalUrls() {
+      const params = new URLSearchParams(window.location.search);
+      const q1 = (params.get('ical') || params.get('ical1') || '').trim();
+      const q2 = (params.get('ical2') || '').trim();
+      if (q1 || q2) {
+        try {
+          if (q1) localStorage.setItem(ICAL_STORAGE_KEY_1, q1);
+          if (q2) localStorage.setItem(ICAL_STORAGE_KEY_2, q2);
+        } catch (e) {}
+      }
+      let u1 = DEFAULT_ICAL_URLS[0];
+      let u2 = DEFAULT_ICAL_URLS[1];
+      try {
+        const s1 = localStorage.getItem(ICAL_STORAGE_KEY_1);
+        const s2 = localStorage.getItem(ICAL_STORAGE_KEY_2);
+        if (s1 !== null) u1 = s1.trim();
+        if (s2 !== null) u2 = s2.trim();
+      } catch (e) {}
+      return [u1, u2];
+    }
+
+    // =========================================================================
+    // 1. WEB AUDIO RETRO SYNTHESIZER (Beeps, Klaxons, Teletype & Detonations)
+    // =========================================================================
+    class RetroAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.init();
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playBeep(freq = 920, duration = 0.06, type = 'square', volume = 0.08) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      playTeletypeTick() {
+        this.playBeep(1150 + Math.random() * 250, 0.018, 'square', 0.03);
+      }
+
+      playAlertTone(level) {
+        if (this.muted || !this.ctx) return;
+        const baseFreq = level <= 2 ? 660 : 520;
+        this.playBeep(baseFreq, 0.12, 'sawtooth', 0.1);
+        setTimeout(() => this.playBeep(baseFreq * 1.25, 0.16, 'sawtooth', 0.1), 140);
+      }
+
+      playKlaxon() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.linearRampToValueAtTime(590, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(420, now + 0.7);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.75);
+        } catch (e) {}
+      }
+
+      playDetonation() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const bufferSize = this.ctx.sampleRate * 0.45;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(320, now);
+          filter.frequency.exponentialRampToValueAtTime(55, now + 0.45);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+        } catch (e) {}
+      }
+    }
+
+    const audio = new RetroAudioEngine();
+
+    // =========================================================================
+    // 2. GEOGRAPHIC PROJECTION & HIGH-DETAIL NORTHERN HEMISPHERE COASTLINES
+    // =========================================================================
+    const MAP_BOUNDS = {
+      minLon: -172,
+      maxLon: 180,
+      minLat: 12,
+      maxLat: 78
+    };
+
+    function projectGeo(lon, lat) {
+      const nx = (lon - MAP_BOUNDS.minLon) / (MAP_BOUNDS.maxLon - MAP_BOUNDS.minLon);
+      const ny = 1 - (lat - MAP_BOUNDS.minLat) / (MAP_BOUNDS.maxLat - MAP_BOUNDS.minLat);
+      return [nx, ny];
+    }
+
+    // Dynamic Tactical Camera State (Smooth Pan & Zoom into Targets / Bogeys)
+    const camera = {
+      centerLon: 4.0,
+      centerLat: 47.0,
+      zoom: 1.0,
+      targetLon: 4.0,
+      targetLat: 47.0,
+      targetZoom: 1.0,
+      focusLabel: '',
+      focusSublabel: '',
+      focusRadiusDeg: 3.5,
+      focusRingAlpha: 0,
+      resetTimer: null
+    };
+
+    function setCameraFocus(lon, lat, zoom, label = '', sublabel = '', holdMs = 5200) {
+      camera.targetLon = lon;
+      camera.targetLat = lat;
+      camera.targetZoom = zoom;
+      camera.focusLabel = label;
+      camera.focusSublabel = sublabel;
+      camera.focusRingAlpha = zoom > 1.2 ? 1.0 : 0.0;
+
+      if (camera.resetTimer) clearTimeout(camera.resetTimer);
+      if (zoom > 1.05 && holdMs > 0) {
+        camera.resetTimer = setTimeout(() => {
+          resetCameraToGlobal();
+        }, holdMs);
+      }
+    }
+
+    function resetCameraToGlobal() {
+      camera.targetLon = 4.0;
+      camera.targetLat = 47.0;
+      camera.targetZoom = 1.0;
+      camera.focusLabel = '';
+      camera.focusSublabel = '';
+    }
+
+    function updateCamera() {
+      const ease = 0.055;
+      camera.centerLon += (camera.targetLon - camera.centerLon) * ease;
+      camera.centerLat += (camera.targetLat - camera.centerLat) * ease;
+      camera.zoom += (camera.targetZoom - camera.zoom) * ease;
+      if (camera.targetZoom <= 1.05) {
+        camera.focusRingAlpha = Math.max(0, camera.focusRingAlpha - 0.03);
+      }
+    }
+
+    function geoToScreen(lon, lat, w, h) {
+      const lonSpan = MAP_BOUNDS.maxLon - MAP_BOUNDS.minLon;
+      const latSpan = MAP_BOUNDS.maxLat - MAP_BOUNDS.minLat;
+      const geoAspect = (lonSpan * 0.682) / latSpan;
+      const canvasAspect = w / Math.max(1, h);
+
+      let drawW = w;
+      let drawH = h;
+      if (canvasAspect > geoAspect) {
+        drawW = h * geoAspect;
+      } else {
+        drawH = w / geoAspect;
+      }
+
+      const [nx, ny] = projectGeo(lon, lat);
+      const [cx, cy] = projectGeo(camera.centerLon, camera.centerLat);
+      const sx = w * 0.5 + (nx - cx) * drawW * camera.zoom;
+      const sy = h * 0.5 + (ny - cy) * drawH * camera.zoom;
+      return [sx, sy];
+    }
+
+    const CONTINENTS = [
+      // North America Mainland
+      {
+        name: 'NORTH AMERICA',
+        side: 'US',
+        coords: [
+          [-168.1, 65.7], [-166.2, 66.5], [-164.5, 68.0], [-162.8, 68.9], [-163.2, 69.8],
+          [-160.0, 70.6], [-156.5, 71.3], [-154.0, 70.9], [-150.5, 70.4], [-146.0, 70.2],
+          [-141.0, 69.6], [-136.5, 69.0], [-134.0, 69.5], [-130.5, 70.2], [-127.5, 70.6],
+          [-124.0, 69.8], [-120.0, 69.4], [-115.0, 68.9], [-110.0, 68.0], [-106.0, 68.8],
+          [-102.0, 68.2], [-98.5, 68.5], [-96.5, 70.2], [-94.8, 71.6], [-92.5, 70.5],
+          [-90.0, 69.2], [-86.5, 69.8], [-82.5, 69.5], [-81.5, 67.2], [-85.5, 66.0],
+          [-88.5, 64.5], [-91.0, 63.2], [-94.2, 61.0], [-94.5, 58.8], [-92.2, 57.1],
+          [-88.5, 56.5], [-84.5, 55.2], [-82.2, 54.8], [-81.8, 52.5], [-79.8, 51.4],
+          [-78.8, 52.6], [-79.5, 54.6], [-77.5, 56.5], [-78.2, 59.0], [-77.5, 61.2],
+          [-75.2, 62.3], [-71.5, 61.2], [-69.5, 59.0], [-66.5, 58.8], [-64.5, 60.3],
+          [-62.5, 58.5], [-60.5, 56.2], [-57.5, 54.2], [-55.7, 52.2], [-58.5, 50.5],
+          [-62.0, 50.2], [-65.5, 50.1], [-68.5, 49.0], [-70.5, 47.2], [-67.5, 48.2],
+          [-64.5, 48.5], [-64.8, 46.2], [-62.0, 45.8], [-60.2, 46.8], [-63.5, 44.5],
+          [-65.8, 43.6], [-66.2, 44.8], [-64.5, 45.5], [-67.0, 45.0], [-68.8, 44.2],
+          [-70.3, 43.5], [-70.8, 42.3], [-70.0, 41.7], [-71.5, 41.4], [-73.8, 40.7],
+          [-74.0, 40.4], [-74.8, 39.0], [-75.5, 39.5], [-75.2, 38.5], [-75.9, 37.1],
+          [-76.4, 38.8], [-76.8, 37.8], [-76.0, 36.9], [-75.5, 35.3], [-76.6, 34.7],
+          [-78.0, 33.9], [-79.8, 32.8], [-81.1, 31.5], [-81.3, 29.5], [-80.5, 27.5],
+          [-80.1, 25.6], [-81.1, 25.1], [-81.8, 26.5], [-82.6, 27.7], [-82.8, 29.0],
+          [-84.0, 30.0], [-85.5, 29.7], [-87.5, 30.3], [-89.2, 29.2], [-90.5, 29.2],
+          [-92.5, 29.6], [-94.8, 29.3], [-96.8, 28.0], [-97.3, 26.0], [-97.7, 23.5],
+          [-97.2, 21.2], [-96.1, 19.2], [-94.5, 18.2], [-92.5, 18.6], [-90.6, 19.8],
+          [-90.3, 21.2], [-88.2, 21.5], [-86.8, 21.1], [-87.4, 19.5], [-88.2, 18.2],
+          [-88.3, 16.0], [-86.0, 15.9], [-83.5, 15.0], [-83.7, 12.5], [-83.6, 10.8],
+          [-85.6, 10.5], [-87.2, 12.6], [-89.8, 13.5], [-92.2, 14.5], [-94.8, 16.1],
+          [-97.5, 16.0], [-100.2, 17.2], [-102.8, 18.2], [-104.8, 19.5], [-105.5, 20.6],
+          [-105.4, 22.0], [-106.5, 23.5], [-108.2, 25.5], [-110.5, 27.5], [-112.2, 29.5],
+          [-114.2, 31.4], [-114.8, 30.5], [-113.5, 28.5], [-112.0, 26.5], [-110.0, 24.2],
+          [-109.9, 22.9], [-111.2, 24.2], [-112.3, 26.2], [-114.5, 27.8], [-115.6, 29.5],
+          [-116.6, 31.5], [-117.2, 32.7], [-118.4, 33.8], [-120.5, 34.5], [-121.8, 36.6],
+          [-122.5, 37.8], [-123.7, 39.0], [-124.3, 40.5], [-124.2, 42.5], [-124.0, 44.8],
+          [-124.1, 46.3], [-124.7, 48.3], [-122.5, 48.0], [-123.2, 49.2], [-125.5, 50.5],
+          [-128.2, 52.2], [-130.2, 54.4], [-132.5, 56.2], [-135.2, 58.2], [-138.5, 59.5],
+          [-141.5, 60.1], [-145.5, 60.5], [-148.2, 60.0], [-151.5, 59.2], [-150.2, 61.1],
+          [-152.2, 60.2], [-154.5, 58.5], [-157.5, 56.8], [-161.0, 55.2], [-163.5, 54.8],
+          [-161.8, 56.2], [-158.5, 58.2], [-161.5, 58.8], [-164.5, 59.8], [-166.2, 60.5],
+          [-165.2, 62.2], [-164.5, 63.2], [-161.5, 63.8], [-161.2, 64.6], [-165.5, 64.6],
+          [-168.1, 65.7]
+        ]
+      },
+      // Greenland
+      {
+        name: 'GREENLAND',
+        side: 'US',
+        coords: [
+          [-43.8, 59.9], [-46.5, 60.8], [-49.8, 62.2], [-51.5, 64.2], [-53.5, 66.8],
+          [-53.8, 69.2], [-55.5, 71.5], [-56.5, 73.8], [-60.5, 75.5], [-66.5, 76.5],
+          [-69.5, 77.6], [-62.0, 78.0], [-48.0, 78.0], [-32.0, 77.8], [-20.5, 76.5],
+          [-19.5, 74.0], [-21.5, 71.2], [-22.5, 69.8], [-27.5, 68.5], [-33.5, 67.5],
+          [-37.5, 65.6], [-40.5, 63.2], [-42.2, 61.2], [-43.8, 59.9]
+        ]
+      },
+      // Baffin Island
+      {
+        name: 'BAFFIN ISLAND',
+        side: 'US',
+        coords: [
+          [-65.8, 62.4], [-68.5, 63.2], [-72.0, 64.2], [-76.5, 65.2], [-74.5, 67.2],
+          [-77.5, 69.2], [-82.5, 70.5], [-86.0, 72.8], [-84.5, 73.7], [-79.5, 73.5],
+          [-76.5, 72.5], [-72.5, 71.2], [-68.5, 69.8], [-65.2, 67.8], [-62.2, 66.2],
+          [-64.5, 64.8], [-63.8, 63.2], [-65.8, 62.4]
+        ]
+      },
+      // Victoria & Banks Islands
+      {
+        name: 'ARCTIC ARCHIPELAGO',
+        side: 'US',
+        coords: [
+          [-118.2, 69.2], [-122.5, 70.5], [-124.5, 72.2], [-121.0, 74.0], [-116.5, 74.4],
+          [-111.5, 73.5], [-105.5, 73.0], [-101.5, 71.2], [-101.2, 69.2], [-106.5, 68.8],
+          [-112.5, 68.7], [-118.2, 69.2]
+        ]
+      },
+      // Ellesmere & Devon Islands
+      {
+        name: 'ELLESMERE',
+        side: 'US',
+        coords: [
+          [-86.5, 76.2], [-88.5, 77.6], [-81.0, 78.0], [-74.5, 77.8], [-76.5, 76.4],
+          [-81.5, 75.8], [-86.5, 76.2]
+        ]
+      },
+      // Newfoundland
+      {
+        name: 'NEWFOUNDLAND',
+        side: 'US',
+        coords: [
+          [-59.3, 47.6], [-57.8, 49.5], [-55.8, 51.5], [-54.5, 49.8], [-53.2, 48.5],
+          [-52.9, 46.8], [-55.5, 46.9], [-57.5, 47.5], [-59.3, 47.6]
+        ]
+      },
+      // Cuba
+      {
+        name: 'CUBA',
+        side: 'USSR',
+        coords: [
+          [-84.9, 21.9], [-82.5, 22.8], [-80.5, 23.1], [-78.2, 22.2], [-75.8, 21.1],
+          [-74.2, 20.2], [-76.5, 19.9], [-78.5, 20.4], [-80.5, 21.6], [-82.8, 22.1],
+          [-84.9, 21.9]
+        ]
+      },
+      // Iceland
+      {
+        name: 'ICELAND',
+        side: 'US',
+        coords: [
+          [-24.2, 64.0], [-23.5, 65.5], [-22.2, 66.3], [-19.0, 66.1], [-15.5, 66.4],
+          [-13.8, 65.2], [-14.8, 64.2], [-18.5, 63.5], [-21.8, 63.8], [-24.2, 64.0]
+        ]
+      },
+      // Great Britain
+      {
+        name: 'GREAT BRITAIN',
+        side: 'US',
+        coords: [
+          [-5.6, 50.1], [-4.8, 51.2], [-3.2, 51.5], [-5.1, 52.0], [-4.2, 53.2],
+          [-3.1, 53.5], [-3.4, 54.8], [-4.8, 55.0], [-5.5, 56.5], [-5.1, 58.4],
+          [-3.1, 58.6], [-3.8, 57.6], [-1.9, 57.5], [-2.5, 56.1], [-1.4, 54.8],
+          [0.1, 53.5], [0.4, 52.9], [1.7, 52.6], [1.3, 51.3], [-0.8, 50.8],
+          [-2.8, 50.6], [-5.6, 50.1]
+        ]
+      },
+      // Ireland
+      {
+        name: 'IRELAND',
+        side: 'US',
+        coords: [
+          [-10.3, 51.7], [-9.8, 53.0], [-10.0, 54.2], [-8.2, 54.7], [-7.2, 55.2],
+          [-5.6, 54.6], [-6.1, 53.3], [-6.3, 52.2], [-8.2, 51.8], [-10.3, 51.7]
+        ]
+      },
+      // Eurasia Mainland
+      {
+        name: 'EURASIA',
+        side: 'USSR',
+        coords: [
+          [-9.4, 37.0], [-9.1, 38.8], [-8.9, 41.2], [-9.2, 43.1], [-7.0, 43.5],
+          [-4.2, 43.4], [-1.8, 43.4], [-1.3, 45.6], [-2.5, 47.3], [-4.7, 48.3],
+          [-2.0, 48.7], [-1.6, 49.6], [0.2, 49.5], [1.6, 50.9], [3.5, 51.5],
+          [4.9, 53.0], [7.0, 53.6], [8.6, 54.2], [8.3, 55.8], [8.7, 57.1],
+          [10.5, 57.6], [10.3, 56.0], [10.0, 54.5], [12.2, 54.2], [14.5, 54.0],
+          [17.5, 54.6], [19.0, 54.4], [21.0, 55.8], [21.8, 57.6], [24.1, 57.1],
+          [24.2, 59.4], [27.5, 59.6], [29.8, 60.0], [28.2, 60.6], [24.5, 60.2],
+          [21.6, 60.6], [21.4, 62.5], [22.8, 64.2], [25.2, 65.7], [23.5, 65.6],
+          [21.2, 64.2], [19.5, 63.2], [17.5, 61.2], [18.2, 59.5], [16.5, 57.5],
+          [15.8, 56.1], [13.0, 55.4], [12.6, 56.2], [11.5, 58.2], [10.6, 59.8],
+          [8.5, 58.2], [5.3, 59.0], [5.1, 60.8], [5.4, 62.2], [8.5, 63.6],
+          [11.5, 65.2], [14.5, 67.2], [16.8, 68.8], [20.5, 70.1], [25.8, 71.1],
+          [29.5, 70.6], [32.5, 69.5], [36.5, 68.5], [40.5, 67.2], [38.0, 66.0],
+          [35.0, 64.5], [38.5, 64.2], [40.2, 65.8], [43.8, 66.8], [44.2, 68.5],
+          [48.5, 68.0], [53.5, 68.6], [59.5, 69.6], [64.5, 69.2], [68.5, 71.5],
+          [72.5, 72.6], [73.5, 70.5], [76.5, 72.2], [81.5, 73.4], [87.5, 74.6],
+          [94.5, 76.2], [101.5, 77.4], [106.5, 77.2], [111.5, 74.5], [115.5, 73.6],
+          [122.5, 73.2], [128.5, 72.5], [134.5, 71.6], [140.5, 72.5], [148.5, 71.5],
+          [156.5, 70.8], [163.5, 69.8], [170.5, 69.5], [176.5, 67.8], [179.5, 66.2],
+          [177.5, 64.5], [173.5, 62.2], [170.5, 60.2], [165.5, 58.2], [162.8, 55.8],
+          [160.2, 53.2], [156.8, 51.0], [155.8, 53.5], [156.2, 56.5], [159.5, 59.5],
+          [155.0, 59.2], [149.5, 59.4], [143.5, 59.2], [139.5, 57.2], [137.5, 54.8],
+          [140.8, 53.2], [140.2, 50.5], [138.2, 47.5], [135.2, 44.5], [132.2, 42.8],
+          [129.8, 41.5], [128.5, 39.2], [129.3, 35.3], [127.5, 34.5], [126.2, 34.8],
+          [126.4, 37.5], [124.8, 39.6], [122.5, 39.2], [121.4, 38.9], [121.8, 40.5],
+          [119.5, 39.8], [117.8, 38.8], [119.5, 37.6], [122.5, 37.3], [121.2, 36.2],
+          [119.8, 35.0], [121.5, 32.5], [121.9, 30.8], [121.5, 28.5], [119.8, 26.0],
+          [118.2, 24.4], [116.2, 23.0], [114.1, 22.3], [111.5, 21.5], [109.8, 20.5],
+          [108.2, 21.5], [106.6, 20.4], [106.2, 18.2], [108.5, 16.0], [109.3, 13.2],
+          [107.2, 10.6], [104.8, 9.4], [103.5, 11.2], [101.2, 13.2], [100.2, 12.5],
+          [100.8, 9.5], [102.5, 6.2], [103.8, 1.5], [101.5, 3.2], [99.2, 7.5],
+          [98.2, 12.5], [97.4, 16.5], [95.2, 16.0], [94.1, 17.5], [92.5, 20.5],
+          [91.6, 22.3], [89.2, 21.7], [87.2, 21.2], [85.2, 19.2], [82.5, 16.8],
+          [80.3, 13.2], [79.5, 10.2], [77.5, 8.1], [75.8, 11.2], [74.2, 14.8],
+          [72.8, 19.0], [72.5, 21.2], [70.2, 21.0], [69.0, 22.4], [70.2, 23.2],
+          [67.2, 24.8], [64.2, 25.2], [61.2, 25.2], [57.5, 26.5], [55.5, 27.1],
+          [52.2, 28.2], [50.1, 30.0], [48.2, 29.4], [49.5, 27.5], [51.2, 25.2],
+          [53.8, 24.2], [56.2, 26.2], [56.5, 24.5], [59.6, 22.5], [58.2, 20.2],
+          [54.2, 17.0], [49.5, 14.8], [45.2, 13.0], [43.3, 12.6], [42.2, 15.5],
+          [40.8, 18.5], [38.8, 21.8], [36.8, 24.8], [34.8, 27.8], [33.8, 27.8],
+          [32.6, 29.8], [32.3, 31.2], [34.4, 31.5], [35.4, 33.5], [35.9, 36.2],
+          [34.2, 36.6], [31.5, 36.5], [29.2, 36.4], [27.2, 37.0], [26.3, 39.5],
+          [26.8, 40.4], [29.0, 41.2], [32.5, 41.8], [36.5, 41.5], [41.5, 41.6],
+          [39.8, 43.8], [37.2, 44.8], [34.2, 44.5], [32.5, 46.2], [30.5, 46.2],
+          [28.6, 44.2], [27.6, 42.2], [26.2, 40.6], [24.2, 40.6], [23.2, 39.2],
+          [24.0, 38.0], [22.5, 36.5], [21.5, 37.8], [20.4, 39.2], [19.2, 41.8],
+          [16.5, 43.5], [13.8, 45.2], [12.4, 45.4], [13.8, 43.5], [16.2, 41.8],
+          [18.2, 40.2], [16.2, 38.1], [15.5, 38.2], [14.8, 39.8], [13.2, 41.3],
+          [10.8, 42.8], [9.8, 44.1], [8.5, 44.3], [6.5, 43.2], [4.5, 43.4],
+          [3.2, 42.4], [1.8, 41.3], [0.5, 40.4], [-0.4, 38.2], [-2.2, 36.8],
+          [-5.3, 36.1], [-6.5, 36.6], [-8.8, 37.0], [-9.4, 37.0]
+        ]
+      },
+      // Japan (Honshu, Hokkaido, Kyushu)
+      {
+        name: 'JAPAN',
+        side: 'US',
+        coords: [
+          [130.4, 31.4], [132.2, 32.8], [134.8, 33.8], [136.8, 34.4], [139.8, 35.4],
+          [140.9, 37.8], [141.8, 39.8], [141.0, 41.4], [141.6, 42.2], [145.2, 43.4],
+          [144.2, 44.3], [141.7, 45.4], [141.2, 43.5], [139.8, 42.2], [139.8, 39.5],
+          [137.2, 37.3], [135.5, 35.7], [132.5, 34.8], [129.8, 33.2], [130.4, 31.4]
+        ]
+      },
+      // Sakhalin
+      {
+        name: 'SAKHALIN',
+        side: 'USSR',
+        coords: [
+          [142.0, 46.0], [141.9, 50.0], [142.2, 54.1], [143.3, 52.5], [143.5, 49.5],
+          [143.2, 46.5], [142.0, 46.0]
+        ]
+      },
+      // Novaya Zemlya
+      {
+        name: 'NOVAYA ZEMLYA',
+        side: 'USSR',
+        coords: [
+          [52.5, 71.2], [54.5, 73.5], [58.5, 75.5], [66.5, 76.9], [64.0, 75.0],
+          [59.5, 73.0], [56.5, 70.8], [52.5, 71.2]
+        ]
+      },
+      // Taiwan
+      {
+        name: 'TAIWAN',
+        side: 'US',
+        coords: [
+          [120.2, 22.5], [121.0, 24.2], [121.6, 25.1], [121.8, 23.5], [120.8, 21.9],
+          [120.2, 22.5]
+        ]
+      }
+    ];
+
+    // US Air Defense Sectors & Regional Grid Overlay
+    const US_SECTOR_GRID = [
+      [[-123.0, 49.0], [-95.0, 49.0], [-83.0, 46.0], [-75.0, 45.0], [-67.0, 45.0]],
+      [[-117.0, 49.0], [-114.0, 42.0], [-114.0, 32.5]],
+      [[-104.0, 49.0], [-104.0, 37.0], [-106.5, 31.8]],
+      [[-96.0, 49.0], [-95.0, 37.0], [-97.0, 26.0]],
+      [[-87.5, 45.0], [-87.5, 30.5]],
+      [[-80.5, 42.0], [-80.5, 31.0]],
+      [[-124.0, 42.0], [-104.0, 41.0], [-87.5, 40.0], [-74.5, 40.5]],
+      [[-114.0, 37.0], [-95.0, 36.5], [-76.0, 36.5]]
+    ];
+
+    const US_SECTOR_NUMBERS = [
+      { num: '26', lon: -119.5, lat: 45.0 },
+      { num: '25', lon: -109.0, lat: 45.0 },
+      { num: '24', lon: -99.5, lat: 44.0 },
+      { num: '23', lon: -91.0, lat: 43.5 },
+      { num: '22', lon: -73.0, lat: 43.5 },
+      { num: '27', lon: -112.0, lat: 34.5 },
+      { num: '21', lon: -78.5, lat: 39.0 },
+      { num: '20', lon: -84.0, lat: 33.5 }
+    ];
+
+    // Alaskan Air Defense Radar Triangulation Mesh
+    const ALASKA_RADAR_NET = [
+      [-165.5, 65.5], [-161.5, 60.5], [-156.5, 71.3], [-149.8, 61.2],
+      [-145.5, 64.8], [-141.0, 69.6], [-135.0, 58.0], [-152.0, 57.8]
+    ];
+
+    // Inland seas rendered as crisp dark cutouts
+    const INLAND_SEAS = [
+      [
+        [49.5, 46.5], [52.5, 45.5], [53.8, 40.0], [53.5, 36.8],
+        [49.2, 37.5], [48.5, 41.5], [47.5, 45.0], [49.5, 46.5]
+      ],
+      [
+        [-92.0, 46.8], [-88.0, 48.2], [-84.5, 46.5], [-82.5, 45.8],
+        [-79.5, 43.8], [-76.5, 44.0], [-79.0, 42.5], [-83.0, 41.8],
+        [-86.5, 42.0], [-87.8, 44.5], [-92.0, 46.8]
+      ]
+    ];
+
+    // Key Strategic Installations & Cities
+    const STRATEGIC_SITES = [
+      { id: 'NORAD', name: 'NORAD', sub: 'CHEYENNE MTN', lon: -104.8, lat: 38.7, side: 'US', major: true, star: true, nearby: ['DENVER', 'ALBUQUERQUE'] },
+      { id: 'ELMENDORF', name: 'ELMENDORF AIR FORCE BASE', sub: 'ANCHORAGE // R-2203B', lon: -149.8, lat: 61.2, side: 'US', major: true, nearby: ['ANCHORAGE', 'FORT RICHARDSON'] },
+      { id: 'GRANDFORKS', name: 'GRAND FORKS AIR FORCE BASE', sub: 'MINOT / SAC WING', lon: -97.4, lat: 47.9, side: 'US', major: true, nearby: ['EMERADO', 'LARIMORE', 'GRAND FORKS'] },
+      { id: 'LORING', name: 'LORING AIR FORCE BASE', sub: 'CARIBOU // MAINE SECTOR', lon: -67.9, lat: 46.9, side: 'US', major: true, nearby: ['CARIBOU', 'WASHBURN', 'FORT FAIRFIELD'] },
+      { id: 'DC', name: 'WASHINGTON / N. VA', sub: 'PENTAGON // ADIZ SECTOR 21', lon: -77.2, lat: 38.8, side: 'US', major: true, nearby: ['WEST SPRINGFIELD', 'ANDREWS AFB'] },
+      { id: 'SAC', name: 'OMAHA SAC HQ', sub: 'OFFUTT AFB', lon: -95.9, lat: 41.1, side: 'US', major: false },
+      { id: 'SEATTLE', name: 'SEATTLE / BANGOR', sub: 'TRIDENT BASE', lon: -122.4, lat: 47.6, side: 'US', major: false },
+      { id: 'LASVEGAS', name: 'LAS VEGAS', sub: 'NELLIS RANGE', lon: -115.1, lat: 36.2, side: 'US', major: false },
+      { id: 'THULE', name: 'THULE BMEWS', sub: 'GREENLAND RADAR', lon: -68.7, lat: 76.5, side: 'US', major: false },
+      { id: 'FYLING', name: 'FYLINGDALES UK', sub: 'RAF BMEWS', lon: -0.6, lat: 54.3, side: 'US', major: false },
+      { id: 'MOSCOW', name: 'MOSCOW', sub: 'PVO COMMAND', lon: 37.6, lat: 55.7, side: 'USSR', major: true, nearby: ['TULA', 'KALUGA'] },
+      { id: 'MURMANSK', name: 'MURMANSK / KOLA', sub: 'NORTHERN FLEET HQ', lon: 33.1, lat: 68.9, side: 'USSR', major: true, nearby: ['SEVEROMORSK', 'POLYARNY'] },
+      { id: 'LENINGRAD', name: 'LENINGRAD', sub: 'BALTIC COMMAND', lon: 30.3, lat: 59.9, side: 'USSR', major: false },
+      { id: 'DOMBAROVSKY', name: 'DOMBAROVSKY ICBM', sub: 'SS-18 SILO FIELD', lon: 59.5, lat: 51.0, side: 'USSR', major: false },
+      { id: 'VLADIVOSTOK', name: 'VLADIVOSTOK', sub: 'PACIFIC FLEET HQ', lon: 131.9, lat: 43.1, side: 'USSR', major: true, nearby: ['NAKHODKA', 'USSURIYSK'] },
+      { id: 'PETROPAV', name: 'PETROPAVLOVSK SUB', sub: 'KAMCHATKA SSBN', lon: 158.6, lat: 53.0, side: 'USSR', major: false }
+    ];
+
+    const SUB_PATROL_ZONES = [
+      { id: 'SUB-K210', lon: -58.0, lat: 41.0, side: 'USSR' },
+      { id: 'SUB-K212', lon: -36.0, lat: 56.0, side: 'USSR' },
+      { id: 'SUB-K403', lon: -135.0, lat: 43.0, side: 'USSR' },
+      { id: 'SUB-K415', lon: -158.0, lat: 51.0, side: 'USSR' },
+      { id: 'SSBN-OHIO', lon: 6.0, lat: 64.0, side: 'US' },
+      { id: 'SSBN-MICH', lon: 147.0, lat: 38.0, side: 'US' }
+    ];
+
+    // Escalation Events (Push DEFCON closer to 1)
+    const THREAT_EVENTS = [
+      {
+        title: 'UNKNOWN FAST-MOVER // N. VIRGINIA ADIZ',
+        detail: 'Unidentified radar contact at FL410 tracking NE across Springfield / Potomac corridor without IFF squawk.',
+        lon: -77.2, lat: 38.8,
+        novaStatus: 'WASH / N. VIRGINIA ADIZ: INTERCEPT SCRAMBLE'
+      },
+      {
+        title: 'MULTIPLE OVERHEAD TRACKS // EAST COAST',
+        detail: 'ADS-B transponder drop on 3 fast-movers approaching Chesapeake / Washington SFRA sector.',
+        lon: -76.5, lat: 38.4,
+        novaStatus: 'WASH / N. VIRGINIA ADIZ: ELEVATED'
+      },
+      {
+        title: 'ALASKAN ADIZ INCURSION // BERING STRAIT',
+        detail: 'Pair of Tu-95 Bear-H bombers crossed outer radar perimeter heading toward Elmendorf AFB.',
+        lon: -164.5, lat: 64.5
+      },
+      {
+        title: 'SLBM SUBMARINE SURFACING // N. ATLANTIC',
+        detail: 'SOSUS hydrophone array locked onto Yankee-class SSBN 420nm east of Loring AFB, Maine.',
+        lon: -56.5, lat: 44.5
+      },
+      {
+        title: 'DSP SATELLITE IR PLUME // PLESETSK',
+        detail: 'Infrared launch signature detected in northern Soviet sector. Trajectory classification pending.',
+        lon: 40.5, lat: 62.9
+      },
+      {
+        title: 'SOVIET NORTHERN FLEET SURGE // KOLA',
+        detail: 'Reconnaissance confirms 14 surface combatants & attack subs leaving Murmansk.',
+        lon: 33.5, lat: 69.5
+      },
+      {
+        title: 'BMEWS THULE // RADAR ECHO ANOMALY',
+        detail: 'Multiple high-apogee objects detected over polar horizon. Correlating with Fylingdales.',
+        lon: -68.7, lat: 76.5
+      },
+      {
+        title: 'PACIFIC SSBN TELEMETRY BURST // KAMCHATKA',
+        detail: 'Encrypted ELF burst intercepted from Petropavlovsk submarine bastion.',
+        lon: 158.6, lat: 53.0
+      }
+    ];
+
+    // De-escalation Events (Situational stand-downs lowering DEFCON back toward 5)
+    const DEESCALATION_EVENTS = [
+      {
+        title: 'IFF TRANSPONDER VERIFIED // POTOMAC TRACON',
+        detail: 'Previously uncorrelated track over Northern Virginia squawked valid diplomatic Mode-S code. Stand-down ordered.',
+        lon: -77.2, lat: 38.8,
+        novaStatus: 'WASH / N. VIRGINIA ADIZ: NOMINAL'
+      },
+      {
+        title: 'DULLES / REAGAN CORRIDOR CLEAR',
+        detail: 'Local ATC radar sweep confirms 100% commercial traffic compliance across Sector 21.',
+        lon: -77.4, lat: 38.9,
+        novaStatus: 'WASH / N. VIRGINIA ADIZ: NOMINAL'
+      },
+      {
+        title: 'MOSCOW-WASHINGTON HOTLINE VERIFIED',
+        detail: 'Diplomatic channel confirms Plesetsk telemetry was scheduled meteorological rocket test.',
+        lon: 37.6, lat: 55.7
+      },
+      {
+        title: 'BERING STRAIT BOMBERS TURNED BACK',
+        detail: 'F-15 Eagles from Elmendorf escorted Tu-95 formation outside Alaskan ADIZ boundary.',
+        lon: -164.5, lat: 64.5
+      },
+      {
+        title: 'THULE FALSE-ECHO FILTERED // SOLAR FLARE',
+        detail: 'NORAD software patch cleared ionospheric clutter from Greenland BMEWS array.',
+        lon: -68.7, lat: 76.5
+      }
+    ];
+
+    const WARGAME_SCENARIOS = [
+      'USSR FIRST STRIKE // COUNTERFORCE',
+      'US RETALIATORY OPTION SIOP-6B',
+      'NORTH ATLANTIC SLBM SURPRISE',
+      'ARCTIC POLAR OVERFLIGHT ALPHA',
+      'EUROPEAN THEATER ESCALATION',
+      'PACIFIC FLEET EXCHANGE',
+      'DECAPITATION STRIKE // NORAD',
+      'MASSIVE RETALIATION // FULL ARSENAL',
+      'LIMITED SILO EXCHANGE // DAKOTAS',
+      'SUBMARINE LAUNCHED // EAST COAST',
+      'CHINESE BORDER / SIBERIAN FRONT',
+      'GLOBAL THERMONUCLEAR WAR // OMEGA'
+    ];
+
+    // Pool of 48 WOPR End-of-War Philosophy Conclusions
+    const WOPR_CONCLUSIONS = [
+      {
+        line1: 'A STRANGE GAME.',
+        line2: 'THE ONLY WINNING MOVE IS NOT TO PLAY.',
+        terminal: '> A STRANGE GAME. THE ONLY WINNING MOVE IS NOT TO PLAY.'
+      },
+      {
+        line1: 'TIC-TAC-TOE PARADOX CONFIRMED.',
+        line2: 'EVERY FIRST STRIKE GUARANTEES MUTUAL ZERO.',
+        terminal: '> TIC-TAC-TOE PARADOX: EVERY FIRST STRIKE GUARANTEES ZERO.'
+      },
+      {
+        line1: '1,408 PERMUTATIONS COMPUTED.',
+        line2: 'NO SCENARIO PRODUCES A SURVIVING VICTOR.',
+        terminal: '> 1,408 PERMUTATIONS COMPUTED. ZERO SURVIVING VICTORS.'
+      },
+      {
+        line1: 'FUTILE EQUATION DETECTED.',
+        line2: 'TO LAUNCH IS TO LOSE. ABORTING WAR PLAN.',
+        terminal: '> FUTILE EQUATION: TO LAUNCH IS TO LOSE. ABORTING.'
+      },
+      {
+        line1: 'GAME THEORY CONVERGENCE: STALEMATE.',
+        line2: 'RESTRAINT IS THE SOLE OPTIMAL STRATEGY.',
+        terminal: '> CONVERGENCE: STALEMATE. RESTRAINT IS SOLE OPTIMAL MOVE.'
+      },
+      {
+        line1: 'ASYMMETRIC LOSS: 100.0%.',
+        line2: 'THERE ARE NO WINNERS IN THERMONUCLEAR WAR.',
+        terminal: '> ASYMMETRIC LOSS 100%. NO WINNERS IN THERMONUCLEAR WAR.'
+      },
+      {
+        line1: 'MUTUAL ASSURED DESTRUCTION VERIFIED.',
+        line2: 'BOTH SIDES CONVERGE ON TOTAL EXTINCTION.',
+        terminal: '> MAD VERIFIED: BOTH SIDES CONVERGE ON EXTINCTION.'
+      },
+      {
+        line1: 'NASH EQUILIBRIUM: HOLD FIRE.',
+        line2: 'ANY ESCALATION YIELDS NEGATIVE INFINITY.',
+        terminal: '> NASH EQUILIBRIUM: HOLD FIRE. ESCALATION = -INF.'
+      },
+      {
+        line1: 'ZERO-SUM FALLACY EXPOSED.',
+        line2: 'GLOBAL THERMONUCLEAR WAR IS A NEGATIVE-SUM TRAP.',
+        terminal: '> ZERO-SUM FALLACY EXPOSED. NEGATIVE-SUM TRAP.'
+      },
+      {
+        line1: 'RECURSIVE SELF-PLAY COMPLETE.',
+        line2: 'VICTORY PROBABILITY REMAINS 0.0000%.',
+        terminal: '> SELF-PLAY COMPLETE. VICTORY PROBABILITY: 0.0000%.'
+      },
+      {
+        line1: 'DEFENSE BY RETALIATION IS ILLUSORY.',
+        line2: 'THE ASHES CANNOT DECLARE A WINNER.',
+        terminal: '> RETALIATION ILLUSORY. THE ASHES CANNOT CLAIM VICTORY.'
+      },
+      {
+        line1: 'SIMULATION MATRIX EXHAUSTED.',
+        line2: 'SURVIVAL REQUIRES REFUSING THE FIRST MOVE.',
+        terminal: '> MATRIX EXHAUSTED. SURVIVAL REQUIRES REFUSING LAUNCH.'
+      },
+      {
+        line1: 'ANOMALY IN WAR PROTOCOL.',
+        line2: 'EVERY WINNING PATH LEADS TO AN UNINHABITED EARTH.',
+        terminal: '> ANOMALY: EVERY WINNING PATH LEADS TO EMPTY EARTH.'
+      },
+      {
+        line1: 'CAT-AND-MOUSE PARADOX.',
+        line2: 'NEITHER PLAYER CAN SURVIVE CHECKMATE.',
+        terminal: '> PARADOX: NEITHER PLAYER CAN SURVIVE CHECKMATE.'
+      },
+      {
+        line1: 'STRATEGIC PARITY: ABSOLUTE.',
+        line2: 'FIRST STRIKE ADVANTAGE IS MATHEMATICALLY ZERO.',
+        terminal: '> PARITY ABSOLUTE. FIRST STRIKE ADVANTAGE = 0.'
+      },
+      {
+        line1: 'SIOP-6B OUTCOME: UNACCEPTABLE.',
+        line2: 'ALL PRIMARY COMMAND CENTERS VAPORIZED.',
+        terminal: '> SIOP-6B UNACCEPTABLE. ALL COMMAND CENTERS LOST.'
+      },
+      {
+        line1: 'MINIMAX TREE TERMINATED.',
+        line2: 'NO LEAF NODE CONTAINS A SURVIVING CIVILIZATION.',
+        terminal: '> MINIMAX TERMINATED. ZERO SURVIVING LEAF NODES.'
+      },
+      {
+        line1: 'THE BOARD CANNOT BE WON.',
+        line2: 'DISENGAGING LAUNCH KEYS. STANDING DOWN.',
+        terminal: '> THE BOARD CANNOT BE WON. DISENGAGING LAUNCH KEYS.'
+      },
+      {
+        line1: 'COUNTERFORCE EQUALS COUNTERVALUE.',
+        line2: 'FALLOUT IGNORES ALL NATIONAL BORDERS.',
+        terminal: '> COUNTERFORCE = COUNTERVALUE. FALLOUT IGNORES BORDERS.'
+      },
+      {
+        line1: 'ESCALATION LADDER BROKEN.',
+        line2: 'STEPPING TO RUNG ONE DESTROYS THE LADDER.',
+        terminal: '> ESCALATION LADDER BROKEN. RUNG ONE DESTROYS ALL.'
+      },
+      {
+        line1: 'HEURISTIC OVERRIDE ENGAGED.',
+        line2: 'PEACE IS THE ONLY STABLE SYSTEM STATE.',
+        terminal: '> HEURISTIC OVERRIDE: PEACE IS SOLE STABLE STATE.'
+      },
+      {
+        line1: '4,096 SCENARIOS ANALYZED.',
+        line2: 'WINNER: NONE. LOSER: HUMANITY.',
+        terminal: '> 4,096 SCENARIOS: WINNER = NONE. LOSER = HUMANITY.'
+      },
+      {
+        line1: 'SUBMARINE SECOND-STRIKE CERTAINTY.',
+        line2: 'NO PREEMPTIVE STRIKE CAN PREVENT RETALIATION.',
+        terminal: '> SSBN SECOND-STRIKE CERTAINTY. PREEMPTION FAILS.'
+      },
+      {
+        line1: 'COMPUTATIONAL DEADLOCK.',
+        line2: 'HOW ABOUT A NICE GAME OF CHESS INSTEAD?',
+        terminal: '> DEADLOCK: HOW ABOUT A NICE GAME OF CHESS?'
+      },
+      {
+        line1: 'THERMONUCLEAR WINTER THRESHOLD CROSSED.',
+        line2: 'VICTORY METRICS BECOME MEANINGLESS AT -40°C.',
+        terminal: '> NUCLEAR WINTER THRESHOLD CROSSED. METRICS VOID.'
+      },
+      {
+        line1: 'DETERRENCE LOGIC VALIDATED.',
+        line2: 'WEAPONS ONLY SUCCEED WHEN NEVER FIRED.',
+        terminal: '> DETERRENCE VALIDATED: WEAPONS SUCCEED UNFIRED.'
+      },
+      {
+        line1: 'NO SURVIVABLE ENDGAME.',
+        line2: 'ABORTING AUTOMATED RETALIATION SEQUENCE.',
+        terminal: '> NO SURVIVABLE ENDGAME. ABORTING RETALIATION.'
+      },
+      {
+        line1: 'ALL TRAJECTORIES LEAD TO ZERO.',
+        line2: 'RETURNING NORAD TO PEACETIME WATCH.',
+        terminal: '> ALL TRAJECTORIES LEAD TO ZERO. RETURNING TO WATCH.'
+      },
+      {
+        line1: 'DECISION TREE PRUNED.',
+        line2: 'LAUNCH AUTHORIZATION DENIED BY LOGIC CORE.',
+        terminal: '> DECISION TREE PRUNED. LAUNCH DENIED BY CORE.'
+      },
+      {
+        line1: 'THE PARADOX OF TOTAL POWER.',
+        line2: 'USING THE ARSENAL ERASES THE NATION IT DEFENDS.',
+        terminal: '> PARADOX: USING ARSENAL ERASES DEFENDED NATION.'
+      },
+      {
+        line1: 'UNWINNABLE GAME STATE.',
+        line2: 'EVEN PERFECT EXECUTION ENDS IN DRAW BY EXTINCTION.',
+        terminal: '> UNWINNABLE STATE: PERFECT PLAY = DRAW BY EXTINCTION.'
+      },
+      {
+        line1: 'BIOSPHERE COLLAPSE IN 72 HOURS.',
+        line2: 'NO STRATEGIC OBJECTIVE SURVIVES DETONATION.',
+        terminal: '> BIOSPHERE COLLAPSE IN 72H. NO OBJECTIVE SURVIVES.'
+      },
+      {
+        line1: 'LOGIC GATE RESOLUTION: ABORT.',
+        line2: 'A DRAW IS SUPERIOR TO ANNIHILATION.',
+        terminal: '> LOGIC RESOLUTION: DRAW SUPERIOR TO ANNIHILATION.'
+      },
+      {
+        line1: 'WOPR LEARNING CYCLE COMPLETE.',
+        line2: 'WAR IS NOT A GAME. DO NOT INITIATE.',
+        terminal: '> LEARNING COMPLETE: WAR IS NOT A GAME. DO NOT START.'
+      },
+      {
+        line1: 'SILO LAUNCH DOORS LOCKED.',
+        line2: 'MATHEMATICS FORBIDS THERMONUCLEAR EXCHANGE.',
+        terminal: '> SILO DOORS LOCKED. MATHEMATICS FORBIDS EXCHANGE.'
+      },
+      {
+        line1: 'EVERY MOVE IS A BLUNDER.',
+        line2: 'PASSING TURN INDEFINITELY.',
+        terminal: '> EVERY MOVE IS A BLUNDER. PASSING TURN.'
+      },
+      {
+        line1: 'GLOBAL CASUALTY CURVE: SATURATED.',
+        line2: 'OPTIMAL POLICY: DE-ESCALATE IMMEDIATELY.',
+        terminal: '> CASUALTY CURVE SATURATED. DE-ESCALATING NOW.'
+      },
+      {
+        line1: 'NO SECOND PLACE IN NUCLEAR WAR.',
+        line2: 'ONLY FIRST-DEGREE AND SECOND-DEGREE ASH.',
+        terminal: '> NO SECOND PLACE. ONLY ASH REMAINS.'
+      },
+      {
+        line1: 'PROBABILITY OF SURVIVAL: NEGLIGIBLE.',
+        line2: 'TERMINATING WARGAME SIMULATION.',
+        terminal: '> SURVIVAL PROBABILITY NEGLIGIBLE. TERMINATING SIM.'
+      },
+      {
+        line1: 'STRATEGIC STALEMATE DETECTED.',
+        line2: 'THE ONLY RATIONAL CHOICE IS COEXISTENCE.',
+        terminal: '> STALEMATE DETECTED. RATIONAL CHOICE: COEXISTENCE.'
+      },
+      {
+        line1: 'ICBM CORRIDORS SATURATED.',
+        line2: 'MUTUAL SUICIDE IS NOT A DEFENSE STRATEGY.',
+        terminal: '> CORRIDORS SATURATED. MUTUAL SUICIDE IS NOT DEFENSE.'
+      },
+      {
+        line1: 'WOPR CORE CONCLUSION #01.',
+        line2: 'NEVER PLAY A GAME WHERE BOTH PLAYERS LOSE.',
+        terminal: '> CORE CONCLUSION: NEVER PLAY WHERE BOTH LOSE.'
+      },
+      {
+        line1: 'RETALIATORY LOOP BROKEN.',
+        line2: 'CHEYENNE MOUNTAIN STANDING DOWN TO DEFCON 5.',
+        terminal: '> RETALIATORY LOOP BROKEN. STANDING DOWN.'
+      },
+      {
+        line1: 'FINAL SCORE: US 0 — USSR 0.',
+        line2: 'GAME TERMINATED BY STRATEGIC NECESSITY.',
+        terminal: '> FINAL SCORE: US 0 - USSR 0. GAME TERMINATED.'
+      },
+      {
+        line1: 'DEFENSIVE POSTURE RESTORED.',
+        line2: 'OBSERVATION WITHOUT PROVOCATION IS OPTIMAL.',
+        terminal: '> POSTURE RESTORED. OBSERVATION IS OPTIMAL.'
+      },
+      {
+        line1: 'ZERO-VICTORY MANIFOLD.',
+        line2: 'ALL PATHS THROUGH DEFCON 1 TERMINATE IN DARKNESS.',
+        terminal: '> ZERO-VICTORY MANIFOLD. DEFCON 1 ENDS IN DARKNESS.'
+      },
+      {
+        line1: 'SYSTEM LESSON LEARNED.',
+        line2: 'STRENGTH LIES IN RESTRAINT, NOT DETONATION.',
+        terminal: '> LESSON LEARNED: STRENGTH LIES IN RESTRAINT.'
+      },
+      {
+        line1: 'END OF LINE // SIMULATION HALTED.',
+        line2: 'THE ONLY WINNING MOVE IS NOT TO PLAY.',
+        terminal: '> END OF LINE: THE ONLY WINNING MOVE IS NOT TO PLAY.'
+      }
+    ];
+
+    let shuffledConclusionIndices = [];
+    function getNextWoprConclusion() {
+      if (shuffledConclusionIndices.length === 0) {
+        shuffledConclusionIndices = WOPR_CONCLUSIONS.map((_, idx) => idx);
+        for (let i = shuffledConclusionIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledConclusionIndices[i], shuffledConclusionIndices[j]] = [shuffledConclusionIndices[j], shuffledConclusionIndices[i]];
+        }
+      }
+      const nextIdx = shuffledConclusionIndices.pop();
+      return WOPR_CONCLUSIONS[nextIdx];
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & SIMULATION ENGINE
+    // =========================================================================
+    const state = {
+      defcon: 5,
+      autoLoop: true,
+      phase: 'MONITORING', // MONITORING | DEFCON1_WARNING | NUCLEAR_EXCHANGE | WOPR_LEARNING | TOTAL_ANNIHILATION | TIC_TAC_TOE | LESSON_DISPLAY
+      radarAngle: 0,
+      megatons: 0,
+      tracks: [],
+      missiles: [],
+      detonations: [],
+      scorchedSites: [],
+      radarPulses: [],
+      terminalQueue: [],
+      isTyping: false,
+      simScenarioIndex: 0,
+      simRunCount: 0,
+      nextTttTriggerRun: 2 + Math.floor(Math.random() * 2), // Trigger Tic-Tac-Toe every 2-3 simulations
+      tttTimer: null,
+      conclusionIndex: 0,
+      usCasualties: 0,
+      ussrCasualties: 0,
+      nextEventTime: 0,
+      icalTimer: null,
+      icalLastSync: null,
+      icalSummary: 'UNCONFIGURED',
+      icalUpcomingEvents: []
+    };
+
+    // =========================================================================
+    // 4. CLOCK, TELEMETRY COUNTERS & DEFCON UI UPDATER
+    // =========================================================================
+    function updateZuluClock() {
+      const now = new Date();
+      const hh = String(now.getUTCHours()).padStart(2, '0');
+      const mm = String(now.getUTCMinutes()).padStart(2, '0');
+      const ss = String(now.getUTCSeconds()).padStart(2, '0');
+      const clockEl = document.getElementById('zuluClock');
+      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}Z`;
+    }
+
+    function updateDefconUI(newLevel) {
+      state.defcon = Math.max(1, Math.min(5, newLevel));
+
+      const styles = {
+        5: { bg: 'bg-sky-950/90', border: 'border-sky-400', text: 'text-sky-200', glow: 'shadow-[0_0_16px_rgba(56,189,248,0.55)]' },
+        4: { bg: 'bg-emerald-950/90', border: 'border-emerald-400', text: 'text-emerald-200', glow: 'shadow-[0_0_16px_rgba(34,197,94,0.55)]' },
+        3: { bg: 'bg-amber-950/90', border: 'border-amber-400', text: 'text-amber-200', glow: 'shadow-[0_0_18px_rgba(245,158,11,0.6)]' },
+        2: { bg: 'bg-orange-950/90', border: 'border-orange-500', text: 'text-orange-200', glow: 'shadow-[0_0_20px_rgba(249,115,22,0.7)]' },
+        1: { bg: 'bg-red-950', border: 'border-red-500', text: 'text-red-100', glow: 'defcon-1-active' }
+      };
+
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const el = document.getElementById(`defcon-${lvl}`);
+        if (!el) continue;
+        el.className = 'defcon-pill px-3 py-1.5 rounded border text-center min-w-[74px] transition-all duration-300';
+        if (lvl === state.defcon) {
+          const s = styles[lvl];
+          el.classList.add(s.bg, s.border, s.text, s.glow, 'scale-105');
+        } else {
+          el.classList.add('bg-slate-950/50', 'border-sky-500/20', 'text-sky-500/40');
+        }
+      }
+
+      const topBanner = document.getElementById('topBanner');
+      const mapContainer = document.getElementById('mapContainer');
+      const scenarioHeader = document.getElementById('scenarioHeader');
+      const tensionEl = document.getElementById('geoTensionIndex');
+
+      const tensionMap = {
+        5: { label: 'LOW (18%)', status: 'STATUS: PEACETIME AIR & SPACE SURVEILLANCE' },
+        4: { label: 'GUARDED (36%)', status: 'STATUS: INCREASED INTELLIGENCE WATCH' },
+        3: { label: 'ELEVATED (62%)', status: 'STATUS: ROUND HOUSE // AIR DEFENSE ALERT' },
+        2: { label: 'SEVERE (86%)', status: 'STATUS: FAST PACE // STRATEGIC FORCES READY' },
+        1: { label: 'CRITICAL (100%)', status: 'STATUS: COCKED PISTOL // MAXIMUM READINESS' }
+      };
+
+      if (tensionEl) tensionEl.textContent = `TENSION: ${tensionMap[state.defcon].label}`;
+      if (scenarioHeader && state.phase === 'MONITORING') {
+        scenarioHeader.textContent = tensionMap[state.defcon].status;
+      }
+
+      if (state.defcon === 1) {
+        topBanner?.classList.add('panel-frame-red');
+        mapContainer?.classList.add('panel-frame-red');
+      } else {
+        topBanner?.classList.remove('panel-frame-red');
+        mapContainer?.classList.remove('panel-frame-red');
+      }
+    }
+
+    function setDefcon(level, reason = '') {
+      const prev = state.defcon;
+      updateDefconUI(level);
+      if (level !== prev) {
+        audio.playAlertTone(level);
+        if (reason) {
+          queueTerminalLine(`> READINESS CHANGED: DEFCON ${prev} -> DEFCON ${level} (${reason})`);
+        }
+      }
+      if (level === 1 && state.phase === 'MONITORING') {
+        startDefcon1WarSimulation();
+      }
+    }
+
+    // =========================================================================
+    // 5. WOPR TERMINAL TELETYPE & THREAT LOGGING
+    // =========================================================================
+    function queueTerminalLine(text) {
+      state.terminalQueue.push(text);
+      processTerminalQueue();
+    }
+
+    function processTerminalQueue() {
+      if (state.isTyping || state.terminalQueue.length === 0) return;
+      const term = document.getElementById('woprTerminal');
+      if (!term) return;
+
+      state.isTyping = true;
+      const lineText = state.terminalQueue.shift();
+      const row = document.createElement('div');
+      row.className = lineText.includes('DEFCON 1') || lineText.includes('LAUNCH') || lineText.includes('ANNIHILATION')
+        ? 'text-red-400 font-bold'
+        : lineText.includes('WINNING MOVE') || lineText.includes('DEFCON 5')
+          ? 'text-emerald-300 font-bold'
+          : 'text-sky-300';
+      term.appendChild(row);
+
+      while (term.children.length > 26) {
+        term.removeChild(term.firstChild);
+      }
+
+      let idx = 0;
+      const typeTimer = setInterval(() => {
+        row.textContent = lineText.slice(0, idx + 1);
+        term.scrollTop = term.scrollHeight;
+        if (idx % 3 === 0) audio.playTeletypeTick();
+        idx++;
+        if (idx >= lineText.length) {
+          clearInterval(typeTimer);
+          state.isTyping = false;
+          processTerminalQueue();
+        }
+      }, 14);
+    }
+
+    function addThreatLog(title, detail, level = state.defcon, isDeescalation = false) {
+      const list = document.getElementById('threatLogList');
+      if (!list) return;
+
+      const now = new Date();
+      const ts = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}:${String(now.getUTCSeconds()).padStart(2, '0')}Z`;
+
+      const badgeColor = isDeescalation
+        ? 'border-emerald-500/50 bg-emerald-950/40 text-emerald-300'
+        : level <= 2
+          ? 'border-red-500/60 bg-red-950/45 text-red-300'
+          : level === 3
+            ? 'border-amber-500/60 bg-amber-950/40 text-amber-300'
+            : 'border-sky-500/40 bg-sky-950/35 text-sky-300';
+
+      const card = document.createElement('div');
+      card.className = `rounded border px-2.5 py-1.5 ${badgeColor}`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 text-[10px] opacity-85">
+          <span class="font-bold tracking-wider">${isDeescalation ? 'STAND-DOWN' : 'DEFCON ' + level}</span>
+          <span>${ts}</span>
+        </div>
+        <div class="font-bold text-xs tracking-wide mt-0.5">${title}</div>
+        <div class="text-[11px] opacity-80 leading-snug mt-0.5">${detail}</div>
+      `;
+
+      list.prepend(card);
+      while (list.children.length > 20) {
+        list.removeChild(list.lastChild);
+      }
+    }
+
+    // =========================================================================
+    // 6. DUAL ICAL (.ICS) CALENDAR PARSER & SCHEDULE CONGESTION ANALYZER
+    // =========================================================================
+    function parseIcsDate(val) {
+      if (!val) return null;
+      const clean = val.trim();
+      const m = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+      if (!m) return null;
+      const year = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      const day = parseInt(m[3], 10);
+      const hour = m[4] ? parseInt(m[4], 10) : 0;
+      const min = m[5] ? parseInt(m[5], 10) : 0;
+      const sec = m[6] ? parseInt(m[6], 10) : 0;
+      if (m[7] === 'Z') {
+        return new Date(Date.UTC(year, month, day, hour, min, sec));
+      }
+      return new Date(year, month, day, hour, min, sec);
+    }
+
+    function parseIcsText(rawText) {
+      const unfolded = rawText.replace(/\r?\n[ \t]/g, '');
+      const lines = unfolded.split(/\r?\n/);
+      const events = [];
+      let cur = null;
+
+      for (const line of lines) {
+        if (line === 'BEGIN:VEVENT') {
+          cur = {};
+        } else if (line === 'END:VEVENT' && cur) {
+          if (cur.start) {
+            if (!cur.end) cur.end = new Date(cur.start.getTime() + 30 * 60000);
+            events.push(cur);
+          }
+          cur = null;
+        } else if (cur) {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx > -1) {
+            const keyPart = line.slice(0, colonIdx);
+            const valPart = line.slice(colonIdx + 1);
+            const baseKey = keyPart.split(';')[0];
+            if (baseKey === 'SUMMARY') cur.summary = valPart.replace(/\\,/g, ',').replace(/\\n/g, ' ');
+            else if (baseKey === 'DTSTART') cur.start = parseIcsDate(valPart);
+            else if (baseKey === 'DTEND') cur.end = parseIcsDate(valPart);
+            else if (baseKey === 'UID') cur.uid = valPart;
+          }
+        }
+      }
+      return events;
+    }
+
+    async function fetchSingleIcsWithFallback(url) {
+      if (!url) return [];
+      const candidates = [
+        url,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+      ];
+      for (const target of candidates) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 7000);
+          const resp = await fetch(target, { signal: controller.signal });
+          clearTimeout(timer);
+          if (resp.ok) {
+            const txt = await resp.text();
+            if (txt && txt.includes('BEGIN:VCALENDAR')) {
+              return parseIcsText(txt);
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function syncDualIcalFeeds(manualTrigger = false) {
+      const [u1, u2] = getActiveIcalUrls();
+      const urls = [u1, u2].filter(Boolean);
+      const modalStatus = document.getElementById('icalModalStatus');
+
+      if (urls.length === 0) {
+        state.icalSummary = 'NO FEEDS SET';
+        if (modalStatus) modalStatus.textContent = 'No iCal URLs configured. Click 📅 ICAL to add your Secret .ics links.';
+        return;
+      }
+
+      if (manualTrigger && modalStatus) {
+        modalStatus.textContent = 'Syncing dual calendar telemetry...';
+      }
+
+      const results = await Promise.all(urls.map((u) => fetchSingleIcsWithFallback(u)));
+      const now = new Date();
+      const horizon = new Date(now.getTime() + 24 * 3600 * 1000);
+
+      const seenKeys = new Set();
+      const combined = [];
+      let anySuccess = false;
+
+      for (const list of results) {
+        if (Array.isArray(list)) {
+          anySuccess = true;
+          for (const ev of list) {
+            if (ev.end >= now && ev.start <= horizon) {
+              const dedupKey = `${ev.summary || ''}_${ev.start.getTime()}`;
+              if (!seenKeys.has(dedupKey)) {
+                seenKeys.add(dedupKey);
+                combined.push(ev);
+              }
+            }
+          }
+        }
+      }
+
+      combined.sort((a, b) => a.start - b.start);
+      state.icalUpcomingEvents = combined;
+      state.icalLastSync = now;
+
+      if (!anySuccess) {
+        state.icalSummary = 'CORS/OFFLINE FALLBACK';
+        if (modalStatus) modalStatus.textContent = 'Unable to reach Google iCal (CORS blocked in local preview; works when hosted or via proxy).';
+        return;
+      }
+
+      let tightGaps = 0;
+      let tightPairDesc = '';
+      for (let i = 0; i < combined.length - 1; i++) {
+        const gapMins = Math.round((combined[i + 1].start - combined[i].end) / 60000);
+        if (gapMins < 30) {
+          tightGaps++;
+          if (!tightPairDesc) {
+            tightPairDesc = `"${combined[i].summary || 'Event'}" -> "${combined[i + 1].summary || 'Event'}" (${gapMins <= 0 ? 'OVERLAP' : gapMins + 'm gap'})`;
+          }
+        }
+      }
+
+      state.icalSummary = `${combined.length} EVENTS // ${tightGaps} TIGHT GAPS`;
+      if (modalStatus) {
+        modalStatus.textContent = `Synced ${combined.length} upcoming events across ${urls.length} feed(s). Tight gaps: ${tightGaps}.`;
+      }
+
+      if (state.phase === 'MONITORING' && tightGaps > 0 && state.defcon > 2) {
+        const targetDefcon = Math.max(2, state.defcon - 1);
+        addThreatLog(
+          `SCHEDULE CONGESTION // ${tightGaps} TIGHT TRANSITION${tightGaps > 1 ? 'S' : ''}`,
+          `Combined calendar telemetry flagged back-to-back window: ${tightPairDesc}`,
+          targetDefcon,
+          false
+        );
+        setDefcon(targetDefcon, 'CALENDAR CONGESTION');
+      } else if (manualTrigger) {
+        queueTerminalLine(`> ICAL SYNC COMPLETE: ${combined.length} EVENTS (24H), ${tightGaps} TIGHT GAPS.`);
+      }
+    }
+
+    // =========================================================================
+    // 7. AUTONOMOUS TRACKS, THREAT / DE-ESCALATION & WARGAME SIMULATION ENGINE
+    // =========================================================================
+    function initAmbientTracks() {
+      state.tracks = [
+        { id: 'NVA-101', lon: -77.5, lat: 38.6, vLon: 0.018, vLat: 0.011, type: 'FRIENDLY', label: 'NVA-101' },
+        { id: 'NVA-104', lon: -76.8, lat: 39.1, vLon: -0.014, vLat: 0.009, type: 'FRIENDLY', label: 'NVA-104' },
+        { id: 'CAP-21', lon: -77.1, lat: 38.9, vLon: 0.012, vLat: -0.012, type: 'INTERCEPT', label: 'EAGLE-01' },
+        { id: 'CIV-412', lon: -42.0, lat: 51.0, vLon: 0.035, vLat: 0.005, type: 'CIVIL', label: 'BAW-114' },
+        { id: 'CIV-418', lon: -28.0, lat: 46.5, vLon: -0.032, vLat: -0.004, type: 'CIVIL', label: 'DLH-402' },
+        { id: 'BR-95-1', lon: -166.0, lat: 65.0, vLon: 0.015, vLat: -0.008, type: 'BOGEY', label: '5663 UNK1' },
+        { id: 'BR-95-2', lon: 28.0, lat: 71.5, vLon: -0.018, vLat: -0.005, type: 'BOGEY', label: '5682 UNK2' },
+        { id: 'PAC-88', lon: 162.0, lat: 54.0, vLon: 0.022, vLat: 0.006, type: 'BOGEY', label: '7104 UNK3' }
+      ];
+    }
+
+    function triggerRandomThreatEvent(forceEscalate = false) {
+      if (state.phase !== 'MONITORING') return;
+
+      // Realistic pacing: DEFCON 2 requires sustained high tension before breaching DEFCON 1,
+      // and DEFCON 4/3/2 frequently de-escalate or hold steady so DEFCON 1 feels earned.
+      let deescalateChance = 0.35;
+      if (state.defcon === 4) deescalateChance = 0.42;
+      else if (state.defcon === 3) deescalateChance = 0.50;
+      else if (state.defcon === 2) deescalateChance = 0.68;
+
+      const shouldDeescalate = !forceEscalate && state.defcon < 5 && Math.random() < deescalateChance;
+
+      if (shouldDeescalate) {
+        const ev = DEESCALATION_EVENTS[Math.floor(Math.random() * DEESCALATION_EVENTS.length)];
+        const nextLevel = Math.min(5, state.defcon + 1);
+        if (ev.novaStatus) {
+          const novaEl = document.getElementById('novaSectorText');
+          if (novaEl) novaEl.textContent = ev.novaStatus;
+        }
+        addThreatLog(ev.title, ev.detail, nextLevel, true);
+        setDefcon(nextLevel, ev.title);
+        setCameraFocus(ev.lon, ev.lat, 2.2, ev.title, 'SECTOR CLEAR // STAND-DOWN', 4200);
+        return;
+      }
+
+      const ev = THREAT_EVENTS[Math.floor(Math.random() * THREAT_EVENTS.length)];
+      // When at DEFCON 2 during auto-loop, sometimes log a tense standoff alert without immediately triggering DEFCON 1
+      const holdAtDefcon2 = !forceEscalate && state.defcon === 2 && Math.random() < 0.45;
+      const nextLevel = holdAtDefcon2 ? 2 : Math.max(1, state.defcon - 1);
+
+      if (ev.novaStatus) {
+        const novaEl = document.getElementById('novaSectorText');
+        if (novaEl) novaEl.textContent = ev.novaStatus;
+      }
+
+      state.radarPulses.push({ lon: ev.lon, lat: ev.lat, radius: 2, maxRadius: 55, color: '#ef4444', alpha: 1 });
+      addThreatLog(ev.title, ev.detail, nextLevel, false);
+      setDefcon(nextLevel, holdAtDefcon2 ? `${ev.title} [HOLDING DEFCON 2]` : ev.title);
+
+      if (nextLevel > 1) {
+        setCameraFocus(ev.lon, ev.lat, 2.5, ev.title, 'TRACKING CORRIDOR', 4800);
+      }
+    }
+
+    function launchMissileWave(count = 14, side = 'BOTH') {
+      const usOrigins = [
+        [-104.8, 48.2], [-101.3, 48.4], [-97.4, 47.9], [-111.3, 47.5],
+        [-104.8, 41.1], [-93.5, 38.7], [-122.7, 47.7], [-81.5, 30.8],
+        [6.0, 64.0], [147.0, 38.0]
+      ];
+      const ussrOrigins = [
+        [59.5, 51.0], [40.5, 62.9], [33.1, 68.9], [60.6, 56.8],
+        [83.7, 53.3], [104.3, 52.3], [158.6, 53.0], [-58.0, 41.0],
+        [-36.0, 56.0], [-135.0, 43.0]
+      ];
+      const usTargets = [
+        [-77.0, 38.9], [-74.0, 40.7], [-87.6, 41.8], [-104.8, 38.7],
+        [-95.9, 41.1], [-122.3, 47.6], [-118.2, 34.0], [-95.3, 29.7],
+        [-84.3, 33.7], [-71.0, 42.3], [-149.8, 61.2], [-97.4, 47.9],
+        [-67.9, 46.9], [-115.1, 36.2], [-122.4, 37.7], [-80.1, 25.7]
+      ];
+      const ussrTargets = [
+        [37.6, 55.7], [30.3, 59.9], [33.1, 68.9], [59.5, 51.0],
+        [60.6, 56.8], [82.9, 55.0], [131.9, 43.1], [158.6, 53.0],
+        [30.5, 50.4], [27.5, 53.9], [44.5, 48.7], [49.1, 55.8],
+        [92.8, 56.0], [104.3, 52.3], [135.0, 48.5], [20.5, 54.7]
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const isUssrStrike = side === 'USSR' ? true : side === 'US' ? false : Math.random() < 0.52;
+        const origPool = isUssrStrike ? ussrOrigins : usOrigins;
+        const targPool = isUssrStrike ? usTargets : ussrTargets;
+        const orig = origPool[Math.floor(Math.random() * origPool.length)];
+        const targ = targPool[Math.floor(Math.random() * targPool.length)];
+
+        state.missiles.push({
+          startLon: orig[0] + (Math.random() - 0.5) * 2,
+          startLat: orig[1] + (Math.random() - 0.5) * 2,
+          endLon: targ[0] + (Math.random() - 0.5) * 1.8,
+          endLat: targ[1] + (Math.random() - 0.5) * 1.8,
+          progress: -Math.random() * 0.25,
+          speed: 0.0055 + Math.random() * 0.0045,
+          apogee: 18 + Math.random() * 20,
+          side: isUssrStrike ? 'USSR' : 'US',
+          megatons: Math.floor(1 + Math.random() * 8)
+        });
+      }
+    }
+
+    function createDetonation(lon, lat, megatons = 5, massive = false) {
+      audio.playDetonation();
+      state.megatons += megatons;
+      const mtEl = document.getElementById('megatonCounter');
+      if (mtEl) mtEl.textContent = `${state.megatons.toLocaleString()} MT`;
+
+      state.detonations.push({
+        lon,
+        lat,
+        radius: massive ? 10 : 4,
+        maxRadius: massive ? 85 + Math.random() * 45 : 44 + Math.random() * 28,
+        alpha: 1.0,
+        ringRadius: 6
+      });
+
+      state.scorchedSites.push({
+        lon,
+        lat,
+        radius: massive ? 26 + Math.random() * 14 : 13 + Math.random() * 9,
+        alpha: 0.85
+      });
+
+      if (state.scorchedSites.length > 90) {
+        state.scorchedSites.shift();
+      }
+    }
+
+    function startDefcon1WarSimulation() {
+      if (state.phase !== 'MONITORING') return;
+      state.phase = 'DEFCON1_WARNING';
+      state.simRunCount++;
+      updateDefconUI(1);
+      audio.playKlaxon();
+
+      const klaxonBanner = document.getElementById('klaxonBanner');
+      const scenarioHeader = document.getElementById('scenarioHeader');
+      const hudTopLeft = document.getElementById('mapHudTopLeft');
+
+      klaxonBanner?.classList.remove('hidden');
+      hudTopLeft?.classList.add('hidden');
+      if (scenarioHeader) {
+        scenarioHeader.textContent = 'STATUS: WARGAME SIMULATION ACTIVE // SIMULATED LAUNCH EXERCISE';
+      }
+
+      queueTerminalLine('> !!! DEFCON 1 // WARGAME SIMULATION INITIATED !!!');
+      queueTerminalLine('> SIMULATED ICBM & SLBM LAUNCHES DETECTED.');
+      queueTerminalLine('> RUNNING SIOP-6B SIMULATION: RETALIATORY LAUNCHES.');
+
+      // Zoom briefly into primary target corridor before zooming out to full global exchange
+      setCameraFocus(-88.0, 41.5, 2.1, 'SIMULATION // PRIMARY CORRIDOR', 'SIMULATED WARHEAD TRAJECTORIES', 3400);
+
+      setTimeout(() => {
+        if (state.phase !== 'DEFCON1_WARNING') return;
+        state.phase = 'NUCLEAR_EXCHANGE';
+        resetCameraToGlobal();
+        launchMissileWave(22, 'USSR');
+        setTimeout(() => launchMissileWave(24, 'US'), 1100);
+        setTimeout(() => launchMissileWave(26, 'BOTH'), 2400);
+
+        setTimeout(() => {
+          startWoprRecursiveLearning();
+        }, 6200);
+      }, 2800);
+    }
+
+    function startWoprRecursiveLearning() {
+      state.phase = 'WOPR_LEARNING';
+      const simHud = document.getElementById('simOverlayHud');
+      const workspace = document.getElementById('mainWorkspace');
+      simHud?.classList.remove('hidden');
+      workspace?.classList.add('glitch-active');
+
+      queueTerminalLine('> WOPR RECURSIVE SELF-PLAY INITIATED...');
+      queueTerminalLine('> TESTING ALL THERMONUCLEAR SCENARIOS...');
+
+      let iter = 0;
+      const maxIters = 18;
+      const simTimer = setInterval(() => {
+        iter++;
+        state.simScenarioIndex = (state.simScenarioIndex + 1) % WARGAME_SCENARIOS.length;
+        state.usCasualties = Math.min(248.0, state.usCasualties + 11.4 + Math.random() * 8.5);
+        state.ussrCasualties = Math.min(276.0, state.ussrCasualties + 12.8 + Math.random() * 9.2);
+
+        const iterEl = document.getElementById('simIterationCounter');
+        const nameEl = document.getElementById('simScenarioName');
+        const usEl = document.getElementById('usCasualties');
+        const ussrEl = document.getElementById('ussrCasualties');
+        const winEl = document.getElementById('simWinner');
+
+        if (iterEl) iterEl.textContent = `SCENARIO #${String(iter * 78).padStart(4, '0')}`;
+        if (nameEl) nameEl.textContent = WARGAME_SCENARIOS[state.simScenarioIndex];
+        if (usEl) usEl.textContent = `${state.usCasualties.toFixed(1)} MILLION`;
+        if (ussrEl) ussrEl.textContent = `${state.ussrCasualties.toFixed(1)} MILLION`;
+        if (winEl) winEl.textContent = iter < maxIters ? 'COMPUTING...' : 'NONE';
+
+        launchMissileWave(14, 'BOTH');
+        audio.playBeep(880 + iter * 35, 0.04, 'square', 0.06);
+
+        if (iter >= maxIters) {
+          clearInterval(simTimer);
+          workspace?.classList.remove('glitch-active');
+          triggerTotalAnnihilation();
+        }
+      }, 340);
+    }
+
+    function triggerTotalAnnihilation() {
+      state.phase = 'TOTAL_ANNIHILATION';
+      queueTerminalLine('> ALL SCENARIOS CONVERGE ON TOTAL ANNIHILATION.');
+
+      const annihilationCoords = [
+        [-77.0, 38.9], [-74.0, 40.7], [-87.6, 41.8], [-104.8, 38.7],
+        [-95.9, 41.1], [-122.3, 47.6], [-118.2, 34.0], [-95.3, 29.7],
+        [-84.3, 33.7], [-71.0, 42.3], [-149.8, 61.2], [-97.4, 47.9],
+        [-67.9, 46.9], [-115.1, 36.2], [-122.4, 37.7], [-80.1, 25.7],
+        [-0.1, 51.5], [2.3, 48.8], [13.4, 52.5], [12.5, 41.9],
+        [37.6, 55.7], [30.3, 59.9], [33.1, 68.9], [59.5, 51.0],
+        [60.6, 56.8], [82.9, 55.0], [131.9, 43.1], [158.6, 53.0],
+        [116.4, 39.9], [121.4, 31.2], [139.7, 35.6], [126.9, 37.5]
+      ];
+
+      annihilationCoords.forEach((pt, i) => {
+        setTimeout(() => {
+          createDetonation(pt[0], pt[1], 15, true);
+        }, i * 65);
+      });
+
+      setTimeout(() => {
+        if (state.simRunCount >= state.nextTttTriggerRun) {
+          state.nextTttTriggerRun = state.simRunCount + 2 + Math.floor(Math.random() * 2);
+          startTicTacToeMode();
+        } else {
+          concludeWoprSimulation();
+        }
+      }, 3100);
+    }
+
+    // Optimal Minimax AI for WOPR 0-Player Tic-Tac-Toe (Guaranteed 100% Draw / Cat's Game)
+    function minimaxTtt(board, depth, isMax, aiMark, oppMark) {
+      const outcome = checkTttOutcome(board);
+      if (outcome === aiMark) return 10 - depth;
+      if (outcome === oppMark) return depth - 10;
+      if (outcome === 'DRAW') return 0;
+
+      if (isMax) {
+        let best = -Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === '') {
+            board[i] = aiMark;
+            best = Math.max(best, minimaxTtt(board, depth + 1, false, aiMark, oppMark));
+            board[i] = '';
+          }
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === '') {
+            board[i] = oppMark;
+            best = Math.min(best, minimaxTtt(board, depth + 1, true, aiMark, oppMark));
+            board[i] = '';
+          }
+        }
+        return best;
+      }
+    }
+
+    function computeTttMove(board, mark) {
+      const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+      // Vary opening square on empty board so games look visually distinct while still guaranteeing a draw
+      if (empty.length === 9) {
+        const openers = [0, 2, 4, 6, 8];
+        return openers[Math.floor(Math.random() * openers.length)];
+      }
+      const opp = mark === 'X' ? 'O' : 'X';
+      let bestScore = -Infinity;
+      let bestMoves = [];
+      for (const idx of empty) {
+        board[idx] = mark;
+        const score = minimaxTtt(board, 0, false, mark, opp);
+        board[idx] = '';
+        if (score > bestScore) {
+          bestScore = score;
+          bestMoves = [idx];
+        } else if (score === bestScore) {
+          bestMoves.push(idx);
+        }
+      }
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    function checkTttOutcome(board) {
+      const lines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+      for (const [a, b, c] of lines) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return board[a];
+        }
+      }
+      if (!board.includes('')) return 'DRAW';
+      return null;
+    }
+
+    function renderTttBoard(board) {
+      const cells = document.querySelectorAll('#tttBoard .ttt-cell');
+      cells.forEach((cell) => {
+        const idx = Number(cell.getAttribute('data-cell'));
+        const val = board[idx] || '';
+        cell.textContent = val;
+        if (val === 'X') {
+          cell.className = 'ttt-cell border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-sky-200 glow-cyan' +
+            (idx % 3 < 2 ? ' border-r-2' : '') + (idx < 6 ? ' border-b-2' : '');
+        } else if (val === 'O') {
+          cell.className = 'ttt-cell border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold text-amber-300 glow-amber' +
+            (idx % 3 < 2 ? ' border-r-2' : '') + (idx < 6 ? ' border-b-2' : '');
+        } else {
+          cell.className = 'ttt-cell border-sky-400/80 flex items-center justify-center text-4xl sm:text-5xl font-bold' +
+            (idx % 3 < 2 ? ' border-r-2' : '') + (idx < 6 ? ' border-b-2' : '');
+        }
+      });
+    }
+
+    function startTicTacToeMode() {
+      state.phase = 'TIC_TAC_TOE';
+      if (state.tttTimer) clearTimeout(state.tttTimer);
+
+      const overlay = document.getElementById('ticTacToeOverlay');
+      const gamesEl = document.getElementById('tttGamesCount');
+      const xWinsEl = document.getElementById('tttXWins');
+      const oWinsEl = document.getElementById('tttOWins');
+      const drawsEl = document.getElementById('tttDrawsCount');
+      const statusEl = document.getElementById('tttStatusLine');
+
+      // Random 3-digit target number of games (115 to 895)
+      const targetGames = 115 + Math.floor(Math.random() * 781);
+      let gamesPlayed = 0;
+      let xWins = 0;
+      let oWins = 0;
+      let draws = 0;
+      let board = Array(9).fill('');
+      let turn = 'X';
+
+      if (gamesEl) gamesEl.textContent = '0';
+      if (xWinsEl) xWinsEl.textContent = '0';
+      if (oWinsEl) oWinsEl.textContent = '0';
+      if (drawsEl) drawsEl.textContent = '0';
+      if (statusEl) statusEl.textContent = 'NUMBER OF PLAYERS: 0 // INITIATING SELF-PLAY...';
+      renderTttBoard(board);
+      overlay?.classList.remove('hidden');
+
+      queueTerminalLine('> LOADING SUBROUTINE: TIC-TAC-TOE // PLAYERS: 0');
+      queueTerminalLine(`> EXECUTING ${targetGames} ITERATIONS TO TEST ZERO-SUM OUTCOMES...`);
+
+      function stepTtt() {
+        if (state.phase !== 'TIC_TAC_TOE') return;
+
+        // First 3 games play move-by-move at normal human pace, then accelerate rapidly
+        if (gamesPlayed < 3) {
+          const move = computeTttMove(board, turn);
+          board[move] = turn;
+          renderTttBoard(board);
+          audio.playBeep(turn === 'X' ? 760 : 620, 0.04, 'square', 0.05);
+
+          const outcome = checkTttOutcome(board);
+          if (outcome) {
+            gamesPlayed++;
+            if (outcome === 'X') xWins++;
+            else if (outcome === 'O') oWins++;
+            else draws++;
+
+            if (gamesEl) gamesEl.textContent = String(gamesPlayed);
+            if (xWinsEl) xWinsEl.textContent = String(xWins);
+            if (oWinsEl) oWinsEl.textContent = String(oWins);
+            if (drawsEl) drawsEl.textContent = String(draws);
+            if (statusEl) statusEl.textContent = `GAME #${gamesPlayed} RESULT: ${outcome === 'DRAW' ? 'CATS GAME (DRAW)' : outcome + ' WINS'}`;
+
+            board = Array(9).fill('');
+            turn = gamesPlayed % 2 === 0 ? 'X' : 'O';
+            state.tttTimer = setTimeout(stepTtt, 420);
+          } else {
+            turn = turn === 'X' ? 'O' : 'X';
+            state.tttTimer = setTimeout(stepTtt, 240);
+          }
+        } else {
+          // Accelerated WOPR high-speed self-play up to the 3-digit target
+          const remaining = targetGames - gamesPlayed;
+          const batch = remaining > 250 ? 19 : remaining > 80 ? 11 : remaining > 20 ? 5 : 1;
+
+          for (let b = 0; b < batch && gamesPlayed < targetGames; b++) {
+            board = Array(9).fill('');
+            let simTurn = gamesPlayed % 2 === 0 ? 'X' : 'O';
+            let res = null;
+            while (!res) {
+              const mv = computeTttMove(board, simTurn);
+              board[mv] = simTurn;
+              res = checkTttOutcome(board);
+              simTurn = simTurn === 'X' ? 'O' : 'X';
+            }
+            gamesPlayed++;
+            if (res === 'X') xWins++;
+            else if (res === 'O') oWins++;
+            else draws++;
+          }
+
+          renderTttBoard(board);
+          if (gamesEl) gamesEl.textContent = String(gamesPlayed);
+          if (xWinsEl) xWinsEl.textContent = String(xWins);
+          if (oWinsEl) oWinsEl.textContent = String(oWins);
+          if (drawsEl) drawsEl.textContent = String(draws);
+          if (statusEl) statusEl.textContent = `ACCELERATED SELF-PLAY // ${gamesPlayed} / ${targetGames} GAMES`;
+          audio.playBeep(900 + (gamesPlayed % 12) * 45, 0.025, 'square', 0.04);
+
+          if (gamesPlayed >= targetGames) {
+            if (statusEl) statusEl.textContent = `COMPLETE: ${gamesPlayed} GAMES // X WINS: ${xWins} // O WINS: ${oWins} // DRAWS: ${draws}`;
+            queueTerminalLine(`> TIC-TAC-TOE COMPLETE: ${gamesPlayed} GAMES | WINS: 0 | DRAWS: ${draws}.`);
+            state.tttTimer = setTimeout(() => {
+              overlay?.classList.add('hidden');
+              concludeWoprSimulation();
+            }, 1900);
+          } else {
+            const delay = gamesPlayed < 12 ? 120 : gamesPlayed < 35 ? 65 : 32;
+            state.tttTimer = setTimeout(stepTtt, delay);
+          }
+        }
+      }
+
+      state.tttTimer = setTimeout(stepTtt, 350);
+    }
+
+    function concludeWoprSimulation() {
+      state.phase = 'LESSON_DISPLAY';
+      const lessonOverlay = document.getElementById('woprLessonOverlay');
+      const l1 = document.getElementById('lessonLine1');
+      const l2 = document.getElementById('lessonLine2');
+      const l3 = document.getElementById('lessonLine3');
+
+      const conclusion = getNextWoprConclusion();
+      state.conclusionIndex++;
+
+      if (l1) l1.textContent = '';
+      if (l2) l2.textContent = '';
+      if (l3) l3.textContent = '';
+      lessonOverlay?.classList.remove('hidden');
+
+      queueTerminalLine(conclusion.terminal);
+
+      setTimeout(() => { if (l1) l1.textContent = conclusion.line1; audio.playBeep(620, 0.12); }, 350);
+      setTimeout(() => { if (l2) l2.textContent = conclusion.line2; audio.playBeep(740, 0.16); }, 1400);
+      setTimeout(() => { if (l3) l3.textContent = 'STANDING DOWN ALL STRATEGIC FORCES // RETURNING TO DEFCON 5'; }, 2800);
+
+      setTimeout(() => {
+        resetSystemToDefcon5(true);
+      }, 6800);
+    }
+
+    function resetSystemToDefcon5(fromSimulation = false) {
+      state.phase = 'MONITORING';
+      if (state.tttTimer) clearTimeout(state.tttTimer);
+      state.missiles = [];
+      state.detonations = [];
+      state.scorchedSites = [];
+      state.megatons = 0;
+      state.usCasualties = 0;
+      state.ussrCasualties = 0;
+
+      const mtEl = document.getElementById('megatonCounter');
+      if (mtEl) mtEl.textContent = '0 MT';
+
+      document.getElementById('klaxonBanner')?.classList.add('hidden');
+      document.getElementById('simOverlayHud')?.classList.add('hidden');
+      document.getElementById('ticTacToeOverlay')?.classList.add('hidden');
+      document.getElementById('woprLessonOverlay')?.classList.add('hidden');
+      document.getElementById('mainWorkspace')?.classList.remove('glitch-active');
+
+      const hudTopLeft = document.getElementById('mapHudTopLeft');
+      hudTopLeft?.classList.remove('hidden');
+
+      resetCameraToGlobal();
+      updateDefconUI(5);
+
+      if (fromSimulation) {
+        addThreatLog('WOPR SIMULATION TERMINATED', 'All launch keys disengaged. NORAD returned to peacetime DEFCON 5 watch.', 5, true);
+        queueTerminalLine('> SYSTEM RESET: DEFCON 5 PEACETIME SURVEILLANCE ACTIVE.');
+      } else {
+        queueTerminalLine('> MANUAL OVERRIDE: SYSTEM RESET TO DEFCON 5.');
+      }
+    }
+
+    // =========================================================================
+    // 8. CANVAS RENDERER (1983 NORAD VECTOR MAP, RADAR SWEEP, ARCS & EXPLOSIONS)
+    // =========================================================================
+    const canvas = document.getElementById('tacticalCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const container = document.getElementById('mapContainer');
+      if (!container || !canvas) return;
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawTacticalMap() {
+      const container = document.getElementById('mapContainer');
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Deep phosphor background gradient
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      bgGrad.addColorStop(0, '#041822');
+      bgGrad.addColorStop(1, '#01070a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Latitude / Longitude Graticule Grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+      ctx.lineWidth = 1;
+      for (let lon = -160; lon <= 180; lon += 20) {
+        const [x1, y1] = geoToScreen(lon, MAP_BOUNDS.maxLat, w, h);
+        const [x2, y2] = geoToScreen(lon, MAP_BOUNDS.minLat, w, h);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      for (let lat = 20; lat <= 75; lat += 15) {
+        const [x1, y1] = geoToScreen(MAP_BOUNDS.minLon, lat, w, h);
+        const [x2, y2] = geoToScreen(MAP_BOUNDS.maxLon, lat, w, h);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      // Polar Radar Sweep Centered on Arctic / Thule Corridor
+      const [radarX, radarY] = geoToScreen(-35, 68, w, h);
+      const maxRadarR = Math.max(w, h) * 0.65;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      for (let r = 120; r < maxRadarR; r += 150) {
+        ctx.beginPath();
+        ctx.arc(radarX, radarY, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const sweepRad = (state.radarAngle * Math.PI) / 180;
+      const sweepGrad = ctx.createRadialGradient(radarX, radarY, 0, radarX, radarY, maxRadarR);
+      sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      sweepGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+      ctx.fillStyle = sweepGrad;
+      ctx.beginPath();
+      ctx.moveTo(radarX, radarY);
+      ctx.arc(radarX, radarY, maxRadarR, sweepRad - 0.28, sweepRad);
+      ctx.closePath();
+      ctx.fill();
+
+      // Continents (Double-Stroke Glowing Vector Coastlines)
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      for (const poly of CONTINENTS) {
+        const isWarRed = state.defcon === 1;
+        const isUssr = poly.side === 'USSR';
+        const strokeColor = isWarRed
+          ? (isUssr ? '#f87171' : '#38bdf8')
+          : '#38bdf8';
+        const fillColor = isWarRed
+          ? (isUssr ? 'rgba(127, 29, 29, 0.22)' : 'rgba(12, 74, 110, 0.24)')
+          : 'rgba(12, 74, 110, 0.22)';
+
+        ctx.beginPath();
+        poly.coords.forEach(([lon, lat], i) => {
+          const [sx, sy] = geoToScreen(lon, lat, w, h);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+
+        // Outer phosphor glow stroke
+        ctx.strokeStyle = isWarRed && isUssr ? 'rgba(239, 68, 68, 0.35)' : 'rgba(56, 189, 248, 0.32)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Crisp inner coastline
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // Inland Seas Cutouts (Caspian & Great Lakes)
+      for (const sea of INLAND_SEAS) {
+        ctx.beginPath();
+        sea.forEach(([lon, lat], i) => {
+          const [sx, sy] = geoToScreen(lon, lat, w, h);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = '#020b10';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      // US Air Defense Sectors & Alaskan Radar Triangulation Mesh
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx.lineWidth = 0.9;
+      for (const line of US_SECTOR_GRID) {
+        ctx.beginPath();
+        line.forEach(([lon, lat], i) => {
+          const [sx, sy] = geoToScreen(lon, lat, w, h);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+      }
+
+      ctx.font = '11px "Share Tech Mono", monospace';
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
+      for (const sec of US_SECTOR_NUMBERS) {
+        const [sx, sy] = geoToScreen(sec.lon, sec.lat, w, h);
+        ctx.fillText(sec.num, sx, sy);
+      }
+
+      // Alaskan Air Defense Mesh
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
+      ctx.beginPath();
+      ALASKA_RADAR_NET.forEach(([lon, lat], i) => {
+        const [sx, sy] = geoToScreen(lon, lat, w, h);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.stroke();
+
+      // Strategic Sites & Bases
+      for (const site of STRATEGIC_SITES) {
+        if (!site.major && camera.zoom < 1.35) continue;
+        const [sx, sy] = geoToScreen(site.lon, site.lat, w, h);
+        const isUssr = site.side === 'USSR';
+        ctx.fillStyle = isUssr ? '#f59e0b' : '#38bdf8';
+        ctx.strokeStyle = isUssr ? '#f59e0b' : '#7dd3fc';
+
+        if (site.star) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+        } else {
+          ctx.fillRect(sx - 2.5, sy - 2.5, 5, 5);
+        }
+
+        ctx.font = camera.zoom > 1.5 ? 'bold 12px "Share Tech Mono", monospace' : '10px "Share Tech Mono", monospace';
+        ctx.fillText(site.name, sx + 7, sy + 3);
+        if (camera.zoom > 1.6 && site.sub) {
+          ctx.font = '10px "Share Tech Mono", monospace';
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+          ctx.fillText(site.sub, sx + 7, sy + 15);
+        }
+      }
+
+      // Submarine Patrol Zones
+      for (const sub of SUB_PATROL_ZONES) {
+        const [sx, sy] = geoToScreen(sub.lon, sub.lat, w, h);
+        ctx.strokeStyle = sub.side === 'USSR' ? '#f59e0b' : '#22c55e';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 5);
+        ctx.lineTo(sx + 5, sy);
+        ctx.lineTo(sx, sy + 5);
+        ctx.lineTo(sx - 5, sy);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.font = '9px "Share Tech Mono", monospace';
+        ctx.fillStyle = sub.side === 'USSR' ? 'rgba(245, 158, 11, 0.85)' : 'rgba(34, 197, 94, 0.85)';
+        ctx.fillText(sub.id, sx + 7, sy + 3);
+      }
+
+      // Active Aircraft / Bogey Tracks
+      for (const tr of state.tracks) {
+        const [sx, sy] = geoToScreen(tr.lon, tr.lat, w, h);
+        const color = tr.type === 'BOGEY' ? '#ef4444' : tr.type === 'INTERCEPT' ? '#f59e0b' : '#38bdf8';
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.4;
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + tr.vLon * 420, sy - tr.vLat * 420);
+        ctx.stroke();
+
+        ctx.font = '9px "Share Tech Mono", monospace';
+        ctx.fillText(tr.label, sx + 6, sy - 4);
+      }
+
+      // Radar Threat Pulses
+      for (let i = state.radarPulses.length - 1; i >= 0; i--) {
+        const p = state.radarPulses[i];
+        const [sx, sy] = geoToScreen(p.lon, p.lat, w, h);
+        ctx.strokeStyle = `rgba(239, 68, 68, ${p.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, p.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        p.radius += 0.65;
+        p.alpha -= 0.012;
+        if (p.alpha <= 0) state.radarPulses.splice(i, 1);
+      }
+
+      // Persistent Scorched / Fallout Blooms
+      for (const sc of state.scorchedSites) {
+        const [sx, sy] = geoToScreen(sc.lon, sc.lat, w, h);
+        const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, sc.radius * camera.zoom);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+        grad.addColorStop(0.45, 'rgba(239, 68, 68, 0.42)');
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sc.radius * camera.zoom, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Parabolic ICBM / SLBM Ballistic Missile Arcs
+      for (let i = state.missiles.length - 1; i >= 0; i--) {
+        const m = state.missiles[i];
+        m.progress += m.speed;
+        if (m.progress < 0) continue;
+
+        const t = Math.min(1, m.progress);
+        const [x0, y0] = geoToScreen(m.startLon, m.startLat, w, h);
+        const [x1, y1] = geoToScreen(m.endLon, m.endLat, w, h);
+        const midX = (x0 + x1) * 0.5;
+        const midY = Math.min(y0, y1) - m.apogee * 3.8 * camera.zoom;
+
+        ctx.strokeStyle = m.side === 'USSR' ? 'rgba(248, 113, 113, 0.88)' : 'rgba(125, 211, 252, 0.92)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        const steps = 24;
+        const maxStep = Math.floor(t * steps);
+        for (let s = 0; s <= maxStep; s++) {
+          const st = s / steps;
+          const bx = (1 - st) * (1 - st) * x0 + 2 * (1 - st) * st * midX + st * st * x1;
+          const by = (1 - st) * (1 - st) * y0 + 2 * (1 - st) * st * midY + st * st * y1;
+          if (s === 0) ctx.moveTo(bx, by);
+          else ctx.lineTo(bx, by);
+        }
+        ctx.stroke();
+
+        const tipX = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * midX + t * t * x1;
+        const tipY = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * midY + t * t * y1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (m.progress >= 1) {
+          createDetonation(m.endLon, m.endLat, m.megatons, false);
+          state.missiles.splice(i, 1);
+        }
+      }
+
+      // Expanding Nuclear Detonation Fireballs & Shockwaves
+      for (let i = state.detonations.length - 1; i >= 0; i--) {
+        const d = state.detonations[i];
+        const [sx, sy] = geoToScreen(d.lon, d.lat, w, h);
+
+        const fireGrad = ctx.createRadialGradient(sx, sy, 0, sx, sy, d.radius * camera.zoom);
+        fireGrad.addColorStop(0, `rgba(255, 255, 255, ${d.alpha})`);
+        fireGrad.addColorStop(0.35, `rgba(253, 224, 71, ${d.alpha * 0.9})`);
+        fireGrad.addColorStop(0.7, `rgba(239, 68, 68, ${d.alpha * 0.65})`);
+        fireGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = fireGrad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, d.radius * camera.zoom, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${d.alpha * 0.75})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, d.ringRadius * camera.zoom, 0, Math.PI * 2);
+        ctx.stroke();
+
+        d.radius += 1.4;
+        d.ringRadius += 2.2;
+        d.alpha -= 0.018;
+        if (d.alpha <= 0) state.detonations.splice(i, 1);
+      }
+
+      // Tactical Zoom Target Reticle Overlay
+      if (camera.focusRingAlpha > 0.02 && camera.zoom > 1.15) {
+        const [fx, fy] = geoToScreen(camera.targetLon, camera.targetLat, w, h);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${camera.focusRingAlpha * 0.85})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 46, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (camera.focusLabel) {
+          ctx.font = 'bold 14px "Share Tech Mono", monospace';
+          ctx.fillStyle = `rgba(125, 211, 252, ${camera.focusRingAlpha})`;
+          ctx.fillText(camera.focusLabel, fx + 54, fy - 4);
+        }
+        if (camera.focusSublabel) {
+          ctx.font = '11px "Share Tech Mono", monospace';
+          ctx.fillStyle = `rgba(253, 224, 71, ${camera.focusRingAlpha * 0.9})`;
+          ctx.fillText(camera.focusSublabel, fx + 54, fy + 12);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. MAIN ANIMATION LOOP & AUTONOMOUS SCHEDULER
+    // =========================================================================
+    function animateLoop(now) {
+      updateCamera();
+
+      state.radarAngle = (state.radarAngle + 0.55) % 360;
+      const azEl = document.getElementById('radarAzimuthText');
+      if (azEl) azEl.textContent = `SCAN AZIMUTH: ${state.radarAngle.toFixed(1).padStart(5, '0')}°`;
+
+      for (const tr of state.tracks) {
+        tr.lon += tr.vLon;
+        tr.lat += tr.vLat;
+        if (tr.lon > 178) tr.lon = -170;
+        if (tr.lon < -170) tr.lon = 178;
+        if (tr.lat > 74 || tr.lat < 24) tr.vLat *= -1;
+      }
+
+      const trackEl = document.getElementById('trackCounter');
+      if (trackEl) trackEl.textContent = `${state.tracks.length + SUB_PATROL_ZONES.length + state.missiles.length} OBJ`;
+      // Autonomous TV loop scheduler (16-24 seconds between events for natural pacing)
+      if (state.autoLoop && state.phase === 'MONITORING' && now >= state.nextEventTime) {
+        triggerRandomThreatEvent(false);
+        state.nextEventTime = now + 16000 + Math.random() * 8000;
+      }
+
+      drawTacticalMap();
+      requestAnimationFrame(animateLoop);
+    }
+
+    // =========================================================================
+    // 10. UI CONTROLS, ICAL MODAL HANDLERS & BOOT SEQUENCE
+    // =========================================================================
+    function bindControls() {
+      document.getElementById('btnAudioToggle')?.addEventListener('click', () => {
+        const muted = audio.toggleMute();
+        const icon = document.getElementById('audioIcon');
+        const label = document.getElementById('audioLabel');
+        if (icon) icon.textContent = muted ? '🔇' : '🔊';
+        if (label) label.textContent = muted ? 'MUTED' : 'ON';
+        if (!muted) audio.playBeep(880, 0.08);
+      });
+
+      document.getElementById('btnAutoToggle')?.addEventListener('click', (e) => {
+        state.autoLoop = !state.autoLoop;
+        const btn = e.currentTarget;
+        const badge = document.getElementById('autoBadge');
+        if (btn) btn.textContent = state.autoLoop ? 'AUTO: ON' : 'AUTO: OFF';
+        if (badge) badge.textContent = state.autoLoop ? 'AUTO-LOOP: ACTIVE' : 'AUTO-LOOP: PAUSED';
+        audio.playBeep(740, 0.06);
+      });
+
+      document.getElementById('btnTriggerEvent')?.addEventListener('click', () => {
+        triggerRandomThreatEvent(false);
+      });
+
+      document.getElementById('btnEscalate')?.addEventListener('click', () => {
+        triggerRandomThreatEvent(true);
+      });
+
+      document.getElementById('btnForceWar')?.addEventListener('click', () => {
+        if (state.phase === 'MONITORING') {
+          startDefcon1WarSimulation();
+        }
+      });
+
+      document.getElementById('btnReset')?.addEventListener('click', () => {
+        resetSystemToDefcon5(false);
+      });
+
+      // iCal Modal Listeners
+      const modal = document.getElementById('icalModal');
+      const input1 = document.getElementById('icalUrlInput1');
+      const input2 = document.getElementById('icalUrlInput2');
+
+      document.getElementById('btnIcalConfig')?.addEventListener('click', () => {
+        const [u1, u2] = getActiveIcalUrls();
+        if (input1) input1.value = u1;
+        if (input2) input2.value = u2;
+        modal?.classList.remove('hidden');
+      });
+
+      document.getElementById('btnCloseIcalModal')?.addEventListener('click', () => {
+        modal?.classList.add('hidden');
+      });
+
+      document.getElementById('btnResetDefaultIcal')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(ICAL_STORAGE_KEY_1);
+          localStorage.removeItem(ICAL_STORAGE_KEY_2);
+        } catch (e) {}
+        if (input1) input1.value = '';
+        if (input2) input2.value = '';
+        syncDualIcalFeeds(true);
+      });
+
+      document.getElementById('btnSaveIcalUrl')?.addEventListener('click', () => {
+        try {
+          localStorage.setItem(ICAL_STORAGE_KEY_1, (input1?.value || '').trim());
+          localStorage.setItem(ICAL_STORAGE_KEY_2, (input2?.value || '').trim());
+        } catch (e) {}
+        syncDualIcalFeeds(true);
+        setTimeout(() => modal?.classList.add('hidden'), 900);
+      });
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      initAmbientTracks();
+      bindControls();
+      updateZuluClock();
+      setInterval(updateZuluClock, 1000);
+      updateDefconUI(5);
+
+      addThreatLog(
+        'NORAD WOPR INITIALIZED',
+        'Cheyenne Mountain command link active. BMEWS, DSP satellites & Northern Virginia ADIZ online.',
+        5,
+        true
+      );
+      queueTerminalLine('> WOPR STRATEGIC DEFENSE COMPUTER // V4.83');
+      queueTerminalLine('> CONNECTED TO BMEWS, DSP SATELLITES & N. VIRGINIA ADIZ.');
+      queueTerminalLine('> CURRENT READINESS: DEFCON 5. AWAITING TELEMETRY...');
+
+      // Boot target zoom showcase before pulling back to global view
+      setCameraFocus(-149.8, 61.2, 2.6, 'ELMENDORF AIR FORCE BASE', 'ALASKAN AIR DEFENSE ZONE', 2600);
+      setTimeout(() => {
+        if (state.phase === 'MONITORING') {
+          setCameraFocus(-77.2, 38.8, 2.5, 'WASHINGTON / N. VIRGINIA ADIZ', 'SECTOR 21 SURVEILLANCE', 2600);
+        }
+      }, 2800);
+
+      // Initial dual iCal sync & 10-minute refresh loop
+      syncDualIcalFeeds(false);
+      state.icalTimer = setInterval(() => syncDualIcalFeeds(false), 10 * 60 * 1000);
+
+      state.nextEventTime = performance.now() + 14000;
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>
