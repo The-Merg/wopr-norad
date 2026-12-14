@@ -162,6 +162,16 @@
       color: #fff;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
     }
+
+    /* TV Remote D-Pad Focus Ring */
+    .dpad-focus {
+      outline: 2px solid #38bdf8 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), inset 0 0 10px rgba(56, 189, 248, 0.35) !important;
+      transform: scale(1.04);
+      z-index: 40;
+      position: relative;
+    }
   </style>
 </head>
 <body class="crt-flicker flex flex-col w-screen h-screen p-2.5 gap-2.5">
@@ -172,7 +182,7 @@
   <header id="topBanner" class="panel-frame rounded px-3.5 py-2 flex items-center justify-between gap-3 shrink-0 h-[76px]">
     <!-- Left Title & System Status -->
     <div class="flex items-center gap-3 min-w-0">
-      <a href="https://the-merg.github.io/project-menu/" title="Return to Project Menu" aria-label="Return to Project Menu" class="w-10 h-10 rounded border border-sky-400/60 bg-sky-950/50 hover:border-sky-300 hover:bg-sky-900/70 hover:shadow-[0_0_16px_rgba(56,189,248,0.55)] transition-all duration-150 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.3)] cursor-pointer">
+      <a id="btnProjectMenu" href="https://the-merg.github.io/project-menu/" data-dpad="true" title="Return to Project Menu" aria-label="Return to Project Menu" class="w-10 h-10 rounded border border-sky-400/60 bg-sky-950/50 hover:border-sky-300 hover:bg-sky-900/70 hover:shadow-[0_0_16px_rgba(56,189,248,0.55)] transition-all duration-150 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.3)] cursor-pointer">
         <!-- Vector NORAD Radar Emblem -->
         <svg viewBox="0 0 40 40" class="w-7 h-7 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="20" cy="20" r="16" stroke-opacity="0.5"/>
@@ -224,26 +234,26 @@
         <div class="text-[10px] tracking-widest text-sky-400/75">READINESS</div>
         <div class="text-xs font-bold tracking-wider text-sky-200">CONDITION</div>
       </div>
-      <div id="defcon-5" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300">
+      <button type="button" id="defcon-5" data-dpad="true" data-defcon-level="5" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300 cursor-pointer">
         <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
         <div class="text-lg font-bold leading-tight">5</div>
-      </div>
-      <div id="defcon-4" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300">
+      </button>
+      <button type="button" id="defcon-4" data-dpad="true" data-defcon-level="4" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300 cursor-pointer">
         <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
         <div class="text-lg font-bold leading-tight">4</div>
-      </div>
-      <div id="defcon-3" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300">
+      </button>
+      <button type="button" id="defcon-3" data-dpad="true" data-defcon-level="3" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300 cursor-pointer">
         <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
         <div class="text-lg font-bold leading-tight">3</div>
-      </div>
-      <div id="defcon-2" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300">
+      </button>
+      <button type="button" id="defcon-2" data-dpad="true" data-defcon-level="2" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300 cursor-pointer">
         <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
         <div class="text-lg font-bold leading-tight">2</div>
-      </div>
-      <div id="defcon-1" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300">
+      </button>
+      <button type="button" id="defcon-1" data-dpad="true" data-defcon-level="1" class="defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300 cursor-pointer">
         <div class="text-[10px] opacity-80 leading-none">DEFCON</div>
         <div class="text-lg font-bold leading-tight">1</div>
-      </div>
+      </button>
     </div>
   </header>
 
@@ -420,29 +430,29 @@
         <div class="flex items-center justify-between gap-1 flex-wrap border-b border-sky-500/25 pb-1.5">
           <span class="text-[10px] tracking-widest text-sky-400/80 font-bold">CONTROLS</span>
           <div class="flex items-center gap-1 flex-wrap">
-            <button id="btnIcalConfig" class="norad-btn text-[10px] px-1.5 py-0.5 rounded cursor-pointer border-sky-400/60 text-sky-200" title="Configure iCal Feed URL">
+            <button id="btnIcalConfig" data-dpad="true" class="norad-btn text-[10px] px-1.5 py-0.5 rounded cursor-pointer border-sky-400/60 text-sky-200" title="Configure iCal Feed URL">
               📅 ICAL
             </button>
-            <button id="btnAudioToggle" class="norad-btn text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 cursor-pointer" title="Toggle Retro Synth Audio">
+            <button id="btnAudioToggle" data-dpad="true" class="norad-btn text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 cursor-pointer" title="Toggle Retro Synth Audio">
               <span id="audioIcon">🔇</span>
               <span id="audioLabel">MUTED</span>
             </button>
-            <button id="btnAutoToggle" class="norad-btn text-[10px] px-1.5 py-0.5 rounded cursor-pointer border-emerald-500/60 text-emerald-300">
+            <button id="btnAutoToggle" data-dpad="true" class="norad-btn text-[10px] px-1.5 py-0.5 rounded cursor-pointer border-emerald-500/60 text-emerald-300">
               AUTO: ON
             </button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1.5 text-[11px] flex-1 pt-1.5">
-          <button id="btnTriggerEvent" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+          <button id="btnTriggerEvent" data-dpad="true" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
             + THREAT EVENT
           </button>
-          <button id="btnEscalate" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+          <button id="btnEscalate" data-dpad="true" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
             ▲ ESCALATE DEFCON
           </button>
-          <button id="btnForceWar" class="norad-btn norad-btn-danger py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+          <button id="btnForceWar" data-dpad="true" class="norad-btn norad-btn-danger py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
             ☢ FORCE DEFCON 1
           </button>
-          <button id="btnReset" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
+          <button id="btnReset" data-dpad="true" class="norad-btn py-1 px-2 rounded font-bold tracking-wide cursor-pointer">
             ↺ RESET DEFCON 5
           </button>
         </div>
@@ -456,19 +466,19 @@
     <div class="panel-frame rounded-lg bg-slate-950/95 p-5 max-w-lg w-full shadow-[0_0_40px_rgba(56,189,248,0.35)]">
       <div class="flex items-center justify-between border-b border-sky-500/35 pb-2 mb-3">
         <span class="text-sm font-bold tracking-widest text-sky-200">WOPR SCHEDULE TELEMETRY // DUAL ICAL FEEDS</span>
-        <button id="btnCloseIcalModal" class="text-sky-400 hover:text-white text-sm px-2 cursor-pointer">✕</button>
+        <button id="btnCloseIcalModal" data-dpad="true" class="text-sky-400 hover:text-white text-sm px-2 cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-sky-300/85 leading-relaxed mb-3">
         Events from both feeds are merged and analyzed together. URLs are saved locally in your browser (<code class="text-amber-300">localStorage</code>). Back-to-back or overlapping meetings (&lt;30m gap) escalate DEFCON; open schedule blocks step readiness back down.
       </p>
       <label class="block text-[10px] tracking-widest text-sky-400 mb-1">PRIMARY SECRET ICAL (.ICS) URL — FEED 01</label>
-      <input id="icalUrlInput1" type="text" class="w-full bg-slate-900 border border-sky-500/50 rounded px-3 py-2 text-xs text-sky-100 focus:outline-none focus:border-sky-300 mb-2.5" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+      <input id="icalUrlInput1" data-dpad="true" type="text" class="w-full bg-slate-900 border border-sky-500/50 rounded px-3 py-2 text-xs text-sky-100 focus:outline-none focus:border-sky-300 mb-2.5" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
       <label class="block text-[10px] tracking-widest text-sky-400 mb-1">SECONDARY SECRET ICAL (.ICS) URL — FEED 02 (OPTIONAL)</label>
-      <input id="icalUrlInput2" type="text" class="w-full bg-slate-900 border border-sky-500/50 rounded px-3 py-2 text-xs text-sky-100 focus:outline-none focus:border-sky-300 mb-3" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+      <input id="icalUrlInput2" data-dpad="true" type="text" class="w-full bg-slate-900 border border-sky-500/50 rounded px-3 py-2 text-xs text-sky-100 focus:outline-none focus:border-sky-300 mb-3" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
       <div id="icalModalStatus" class="text-[11px] text-amber-300 mb-3 min-h-[1.2em]"></div>
       <div class="flex items-center justify-end gap-2 text-xs">
-        <button id="btnClearIcalUrls" class="norad-btn px-3 py-1.5 rounded cursor-pointer">CLEAR URLS</button>
-        <button id="btnSaveIcalUrl" class="norad-btn px-4 py-1.5 rounded font-bold border-emerald-400/70 text-emerald-300 cursor-pointer">SAVE &amp; SYNC BOTH</button>
+        <button id="btnClearIcalUrls" data-dpad="true" class="norad-btn px-3 py-1.5 rounded cursor-pointer">CLEAR URLS</button>
+        <button id="btnSaveIcalUrl" data-dpad="true" class="norad-btn px-4 py-1.5 rounded font-bold border-emerald-400/70 text-emerald-300 cursor-pointer">SAVE &amp; SYNC BOTH</button>
       </div>
     </div>
   </div>
@@ -1387,13 +1397,15 @@
       for (let lvl = 1; lvl <= 5; lvl++) {
         const el = document.getElementById(`defcon-${lvl}`);
         if (!el) continue;
-        el.className = 'defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300';
+        const hadDpadFocus = el.classList.contains('dpad-focus');
+        el.className = 'defcon-pill px-2.5 py-1.5 rounded border text-center min-w-[68px] transition-all duration-300 cursor-pointer';
         if (lvl === state.defcon) {
           const s = styles[lvl];
           el.classList.add(s.bg, s.border, s.text, s.glow, 'scale-105');
         } else {
           el.classList.add('bg-slate-950/50', 'border-sky-500/20', 'text-sky-500/40');
         }
+        if (hadDpadFocus) el.classList.add('dpad-focus');
       }
 
       const topBanner = document.getElementById('topBanner');
@@ -1595,7 +1607,7 @@
 
       if (urls.length === 0) {
         state.icalSummary = 'NO FEEDS SET';
-        if (modalStatus) modalStatus.textContent = 'No iCal URLs configured. Paste your Secret .ics URLs above.';
+        if (modalStatus) modalStatus.textContent = 'No iCal URLs configured.';
         return;
       }
 
@@ -1686,32 +1698,40 @@
     function triggerRandomThreatEvent(forceEscalate = false) {
       if (state.phase !== 'MONITORING') return;
 
-      // Realistic crisis ebb-and-flow: at higher readiness levels, crises frequently hold or stand down
-      // so DEFCON 1 is reached gradually rather than rapidly every minute.
-      const deescalateChance = state.defcon === 2 ? 0.52 : state.defcon === 3 ? 0.45 : 0.35;
-      const shouldDeescalate = !forceEscalate && state.defcon < 5 && Math.random() < deescalateChance;
-
-      if (shouldDeescalate) {
-        const ev = DEESCALATION_EVENTS[Math.floor(Math.random() * DEESCALATION_EVENTS.length)];
-        const nextLevel = Math.min(5, state.defcon + 1);
-        if (ev.novaStatus) {
-          const novaEl = document.getElementById('novaSectorText');
-          if (novaEl) novaEl.textContent = ev.novaStatus;
+      // Realistic crisis ebb-and-flow: hold at DEFCON 2 or de-escalate frequently before breaching DEFCON 1
+      if (!forceEscalate) {
+        if (state.defcon === 2) {
+          const roll = Math.random();
+          if (roll < 0.50) {
+            const ev = DEESCALATION_EVENTS[Math.floor(Math.random() * DEESCALATION_EVENTS.length)];
+            if (ev.novaStatus) {
+              const novaEl = document.getElementById('novaSectorText');
+              if (novaEl) novaEl.textContent = ev.novaStatus;
+            }
+            addThreatLog(ev.title, ev.detail, 3, true);
+            setDefcon(3, ev.title);
+            setCameraFocus(ev.lon, ev.lat, 2.2, ev.title, 'CRISIS EASED // STAND-DOWN', 4200);
+            return;
+          } else if (roll < 0.78) {
+            const ev = THREAT_EVENTS[Math.floor(Math.random() * THREAT_EVENTS.length)];
+            state.radarPulses.push({ lon: ev.lon, lat: ev.lat, radius: 2, maxRadius: 55, color: '#f59e0b', alpha: 1 });
+            addThreatLog(`STANDOFF // ${ev.title}`, ev.detail, 2, false);
+            queueTerminalLine(`> DEFCON 2 STANDOFF: ${ev.title}`);
+            setCameraFocus(ev.lon, ev.lat, 2.4, ev.title, 'FAST PACE // MONITORING', 4600);
+            return;
+          }
+        } else if (state.defcon < 5 && state.defcon >= 3 && Math.random() < 0.44) {
+          const ev = DEESCALATION_EVENTS[Math.floor(Math.random() * DEESCALATION_EVENTS.length)];
+          const nextLevel = Math.min(5, state.defcon + 1);
+          if (ev.novaStatus) {
+            const novaEl = document.getElementById('novaSectorText');
+            if (novaEl) novaEl.textContent = ev.novaStatus;
+          }
+          addThreatLog(ev.title, ev.detail, nextLevel, true);
+          setDefcon(nextLevel, ev.title);
+          setCameraFocus(ev.lon, ev.lat, 2.2, ev.title, 'SECTOR CLEAR // STAND-DOWN', 4200);
+          return;
         }
-        addThreatLog(ev.title, ev.detail, nextLevel, true);
-        setDefcon(nextLevel, ev.title);
-        setCameraFocus(ev.lon, ev.lat, 2.2, ev.title, 'SECTOR CLEAR // STAND-DOWN', 4200);
-        return;
-      }
-
-      // Hold pattern chance at DEFCON 2 so tension lingers realistically before breaching DEFCON 1
-      if (!forceEscalate && state.defcon === 2 && Math.random() < 0.35) {
-        const ev = THREAT_EVENTS[Math.floor(Math.random() * THREAT_EVENTS.length)];
-        state.radarPulses.push({ lon: ev.lon, lat: ev.lat, radius: 2, maxRadius: 55, color: '#f59e0b', alpha: 1 });
-        addThreatLog(ev.title, `DEFCON 2 STANDOFF MAINTAINED: ${ev.detail}`, 2, false);
-        queueTerminalLine(`> DEFCON 2 ALERT VERIFIED: ${ev.title} (HOLDING FIRE)`);
-        setCameraFocus(ev.lon, ev.lat, 2.4, ev.title, 'DEFCON 2 // CONTINUOUS TRACK', 4800);
-        return;
       }
 
       const ev = THREAT_EVENTS[Math.floor(Math.random() * THREAT_EVENTS.length)];
@@ -1806,7 +1826,6 @@
     function startDefcon1WarSimulation() {
       if (state.phase !== 'MONITORING') return;
       state.phase = 'DEFCON1_WARNING';
-      state.warSimCount++;
       updateDefconUI(1);
       audio.playKlaxon();
 
@@ -1815,9 +1834,9 @@
       klaxonBanner?.classList.remove('hidden');
       hudTopLeft?.classList.add('hidden');
 
-      queueTerminalLine('> !!! DEFCON 1 // WARGAME SIMULATION INITIATED !!!');
+      queueTerminalLine('> !!! DEFCON 1 // WARGAME SIMULATION !!!');
       queueTerminalLine('> SIMULATED ICBM & SLBM LAUNCHES DETECTED.');
-      queueTerminalLine('> SIOP-6B SIMULATION: RETALIATORY FORCE DEPLOYED.');
+      queueTerminalLine('> SIOP-6B EXERCISE: RETALIATORY TRAJECTORIES PLOTTED.');
 
       setCameraFocus(-88.0, 41.5, 2.1, 'SIMULATED IMPACT CORRIDOR', 'WARGAME EXERCISE // NO REAL LAUNCHES', 3400);
 
@@ -1897,217 +1916,198 @@
         }, i * 65);
       });
 
+      state.warSimCount++;
       setTimeout(() => {
         if (state.warSimCount >= state.nextTttThreshold) {
           state.warSimCount = 0;
           state.nextTttThreshold = 2 + Math.floor(Math.random() * 2);
-          startTicTacToeSimulation();
+          startWoprTicTacToe();
         } else {
           concludeWoprSimulation();
         }
       }, 3100);
     }
 
-    // =========================================================================
-    // 7B. WOPR 0-PLAYER TIC-TAC-TOE SIMULATION (100% Guaranteed Draws)
-    // =========================================================================
+    // Perfect Minimax Solver so 0-player Tic-Tac-Toe ALWAYS ends in a draw
     const TTT_WIN_LINES = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
       [0, 3, 6], [1, 4, 7], [2, 5, 8],
       [0, 4, 8], [2, 4, 6]
     ];
 
-    function checkTttWinner(board) {
+    function evaluateTttWinner(board) {
       for (const [a, b, c] of TTT_WIN_LINES) {
         if (board[a] && board[a] === board[b] && board[a] === board[c]) {
           return board[a];
         }
       }
-      return board.every(Boolean) ? 'DRAW' : null;
+      return null;
     }
 
-    // Full recursive Minimax solver so both X and O play mathematically perfect games -> 100% draws
-    function minimaxTtt(board, depth, isMaximizing) {
-      const outcome = checkTttWinner(board);
-      if (outcome === 'X') return 10 - depth;
-      if (outcome === 'O') return depth - 10;
-      if (outcome === 'DRAW') return 0;
+    function minimaxTtt(board, isMaximizing) {
+      const winner = evaluateTttWinner(board);
+      if (winner === 'X') return 10;
+      if (winner === 'O') return -10;
+      if (!board.includes('')) return 0;
 
       if (isMaximizing) {
         let best = -Infinity;
         for (let i = 0; i < 9; i++) {
-          if (!board[i]) {
+          if (board[i] === '') {
             board[i] = 'X';
-            best = Math.max(best, minimaxTtt(board, depth + 1, false));
-            board[i] = null;
+            best = Math.max(best, minimaxTtt(board, false));
+            board[i] = '';
           }
         }
         return best;
       } else {
         let best = Infinity;
         for (let i = 0; i < 9; i++) {
-          if (!board[i]) {
+          if (board[i] === '') {
             board[i] = 'O';
-            best = Math.min(best, minimaxTtt(board, depth + 1, true));
-            board[i] = null;
+            best = Math.min(best, minimaxTtt(board, true));
+            board[i] = '';
           }
         }
         return best;
       }
     }
 
-    function getBestTttMove(board, mark) {
+    function pickOptimalTttMove(board, mark) {
       const empty = [];
       for (let i = 0; i < 9; i++) {
-        if (!board[i]) empty.push(i);
+        if (board[i] === '') empty.push(i);
       }
-      if (empty.length === 0) return -1;
-
-      // Any opening square in Tic-Tac-Toe is a theoretical draw under optimal play;
-      // vary the opening move for visual variety while enforcing optimal responses thereafter.
+      // On an empty board, any opening cell is optimal with perfect play—randomize for visual variety
       if (empty.length === 9) {
         return empty[Math.floor(Math.random() * empty.length)];
       }
-
       const isMax = mark === 'X';
       let bestScore = isMax ? -Infinity : Infinity;
-      let candidateMoves = [];
+      let bestMoves = [];
 
       for (const idx of empty) {
         board[idx] = mark;
-        const score = minimaxTtt(board, 0, !isMax);
-        board[idx] = null;
-
+        const score = minimaxTtt(board, !isMax);
+        board[idx] = '';
         if ((isMax && score > bestScore) || (!isMax && score < bestScore)) {
           bestScore = score;
-          candidateMoves = [idx];
+          bestMoves = [idx];
         } else if (score === bestScore) {
-          candidateMoves.push(idx);
+          bestMoves.push(idx);
         }
       }
-
-      return candidateMoves[Math.floor(Math.random() * candidateMoves.length)];
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
     }
 
     function renderTttBoard(board) {
       const cells = document.querySelectorAll('#tttBoard [data-cell]');
-      cells.forEach((cell, idx) => {
+      cells.forEach((cell) => {
+        const idx = parseInt(cell.getAttribute('data-cell'), 10);
         const val = board[idx] || '';
         cell.textContent = val;
-        cell.className = 'flex items-center justify-center text-4xl sm:text-5xl font-bold ' +
-          (idx % 3 !== 2 ? 'border-r-2 ' : '') +
-          (idx < 6 ? 'border-b-2 ' : '') +
-          'border-sky-400/80 ' +
-          (val === 'X' ? 'text-sky-300 glow-cyan' : val === 'O' ? 'text-amber-300 glow-amber' : '');
+        cell.classList.remove('text-sky-300', 'glow-cyan', 'text-amber-300', 'glow-amber');
+        if (val === 'X') cell.classList.add('text-sky-300', 'glow-cyan');
+        else if (val === 'O') cell.classList.add('text-amber-300', 'glow-amber');
       });
     }
 
-    function startTicTacToeSimulation() {
+    function startWoprTicTacToe() {
       state.phase = 'TIC_TAC_TOE';
-      const tttOverlay = document.getElementById('tttOverlay');
-      const simHud = document.getElementById('simOverlayHud');
+      const overlay = document.getElementById('tttOverlay');
       const gamesEl = document.getElementById('tttGamesCount');
       const xWinsEl = document.getElementById('tttXWins');
       const oWinsEl = document.getElementById('tttOWins');
       const drawsEl = document.getElementById('tttDrawsCount');
       const statusEl = document.getElementById('tttStatusBanner');
 
-      simHud?.classList.add('hidden');
-      tttOverlay?.classList.remove('hidden');
-
-      const targetGames = 115 + Math.floor(Math.random() * 780); // Random 3-digit game count (115–894)
-      let gamesPlayed = 0;
-      let draws = 0;
-      let board = Array(9).fill(null);
+      let board = Array(9).fill('');
       let turn = 'X';
+      let gamesPlayed = 0;
+      const targetGames = 115 + Math.floor(Math.random() * 780); // Random 3-digit game target
 
       if (gamesEl) gamesEl.textContent = '0';
       if (xWinsEl) xWinsEl.textContent = '0';
       if (oWinsEl) oWinsEl.textContent = '0';
       if (drawsEl) drawsEl.textContent = '0';
-      if (statusEl) statusEl.textContent = 'GAME: TIC-TAC-TOE // PLAYERS: 0 // INITIALIZING...';
+      if (statusEl) statusEl.textContent = 'NUMBER OF PLAYERS: 0 // INITIALIZING SELF-PLAY...';
       renderTttBoard(board);
+      overlay?.classList.remove('hidden');
 
-      queueTerminalLine('> LOADING GAME: TIC-TAC-TOE (NUMBER OF PLAYERS: 0)...');
-      queueTerminalLine('> EXECUTING PERFECT MINIMAX SELF-PLAY...');
+      queueTerminalLine('> SWITCHING TO GAME: TIC-TAC-TOE (PLAYERS: 0)');
+      queueTerminalLine('> EVALUATING OPTIMAL ZERO-SUM STRATEGY...');
 
-      function stepTtt() {
+      function stepSlowGame() {
         if (state.phase !== 'TIC_TAC_TOE') return;
+        const move = pickOptimalTttMove(board, turn);
+        board[move] = turn;
+        renderTttBoard(board);
+        audio.playBeep(turn === 'X' ? 760 : 620, 0.04, 'square', 0.05);
 
-        // First 3 games play move-by-move at normal human pace, then accelerate rapidly
-        if (gamesPlayed < 3) {
-          const move = getBestTttMove(board, turn);
-          if (move !== -1) {
-            board[move] = turn;
-            renderTttBoard(board);
-            audio.playBeep(turn === 'X' ? 780 : 620, 0.035, 'square', 0.05);
-            turn = turn === 'X' ? 'O' : 'X';
-          }
-
-          const res = checkTttWinner(board);
-          if (res) {
-            gamesPlayed++;
-            draws++;
-            if (gamesEl) gamesEl.textContent = String(gamesPlayed);
-            if (drawsEl) drawsEl.textContent = String(draws);
-            if (statusEl) statusEl.textContent = `GAME #${gamesPlayed}: DRAW // ACCELERATING SIMULATION...`;
-
-            state.tttTimer = setTimeout(() => {
-              board = Array(9).fill(null);
-              turn = gamesPlayed % 2 === 0 ? 'X' : 'O';
-              renderTttBoard(board);
-              stepTtt();
-            }, 420);
-            return;
-          }
-
-          const moveDelay = gamesPlayed === 0 ? 340 : gamesPlayed === 1 ? 210 : 120;
-          state.tttTimer = setTimeout(stepTtt, moveDelay);
-          return;
-        }
-
-        // Accelerated high-speed simulation up to the 3-digit target
-        const remaining = targetGames - gamesPlayed;
-        const batchSize = gamesPlayed < 18 ? 1 : gamesPlayed < 65 ? 4 : Math.min(remaining, 19);
-
-        for (let b = 0; b < batchSize && gamesPlayed < targetGames; b++) {
-          const simBoard = Array(9).fill(null);
-          let simTurn = gamesPlayed % 2 === 0 ? 'X' : 'O';
-          while (!checkTttWinner(simBoard)) {
-            const m = getBestTttMove(simBoard, simTurn);
-            if (m === -1) break;
-            simBoard[m] = simTurn;
-            simTurn = simTurn === 'X' ? 'O' : 'X';
-          }
+        if (!board.includes('')) {
           gamesPlayed++;
-          draws++;
-          if (b === batchSize - 1) {
-            renderTttBoard(simBoard);
-          }
-        }
+          if (gamesEl) gamesEl.textContent = String(gamesPlayed);
+          if (drawsEl) drawsEl.textContent = String(gamesPlayed);
+          if (statusEl) statusEl.textContent = `GAME #${gamesPlayed}: DRAW // NO WINNER`;
 
-        if (gamesEl) gamesEl.textContent = String(gamesPlayed);
-        if (drawsEl) drawsEl.textContent = String(draws);
-        if (statusEl) {
-          statusEl.textContent = gamesPlayed < targetGames
-            ? `WOPR SELF-PLAY // ${gamesPlayed} GAMES — ZERO WINNERS`
-            : `RESULT: ${gamesPlayed} GAMES — ${draws} DRAWS // 0 WINNERS`;
-        }
-        audio.playBeep(950 + Math.min(700, gamesPlayed), 0.025, 'square', 0.04);
-
-        if (gamesPlayed >= targetGames) {
-          queueTerminalLine(`> TIC-TAC-TOE COMPLETE: ${gamesPlayed} GAMES, 0 WINS, ${draws} DRAWS.`);
-          state.tttTimer = setTimeout(() => {
-            tttOverlay?.classList.add('hidden');
-            concludeWoprSimulation();
-          }, 1600);
+          setTimeout(() => {
+            if (state.phase !== 'TIC_TAC_TOE') return;
+            board = Array(9).fill('');
+            turn = gamesPlayed % 2 === 0 ? 'X' : 'O';
+            renderTttBoard(board);
+            if (gamesPlayed < 3) {
+              stepSlowGame();
+            } else {
+              if (statusEl) statusEl.textContent = 'ACCELERATING RECURSIVE SELF-PLAY...';
+              startRapidTttLoop();
+            }
+          }, 420);
         } else {
-          const fastDelay = gamesPlayed < 18 ? 110 : 42;
-          state.tttTimer = setTimeout(stepTtt, fastDelay);
+          turn = turn === 'X' ? 'O' : 'X';
+          const delay = gamesPlayed === 0 ? 260 : gamesPlayed === 1 ? 150 : 85;
+          state.tttTimer = setTimeout(stepSlowGame, delay);
         }
       }
 
-      state.tttTimer = setTimeout(stepTtt, 450);
+      function startRapidTttLoop() {
+        let stepIncrement = 1;
+        state.tttTimer = setInterval(() => {
+          if (state.phase !== 'TIC_TAC_TOE') {
+            clearInterval(state.tttTimer);
+            return;
+          }
+          gamesPlayed = Math.min(targetGames, gamesPlayed + stepIncrement);
+          stepIncrement = Math.min(29, stepIncrement + 1);
+
+          // Generate a plausible final drawn board snapshot
+          const simBoard = Array(9).fill('');
+          let simTurn = gamesPlayed % 2 === 0 ? 'X' : 'O';
+          for (let m = 0; m < 9; m++) {
+            const idx = pickOptimalTttMove(simBoard, simTurn);
+            simBoard[idx] = simTurn;
+            simTurn = simTurn === 'X' ? 'O' : 'X';
+          }
+          renderTttBoard(simBoard);
+
+          if (gamesEl) gamesEl.textContent = String(gamesPlayed);
+          if (drawsEl) drawsEl.textContent = String(gamesPlayed);
+          audio.playBeep(980 + (gamesPlayed % 12) * 45, 0.025, 'square', 0.04);
+
+          if (gamesPlayed >= targetGames) {
+            clearInterval(state.tttTimer);
+            if (statusEl) {
+              statusEl.textContent = `${targetGames} GAMES PLAYED // 0 WINS // CONCLUSION: FUTILE`;
+            }
+            queueTerminalLine(`> TIC-TAC-TOE COMPLETE: ${targetGames} GAMES, ${targetGames} DRAWS, 0 WINS.`);
+            setTimeout(() => {
+              overlay?.classList.add('hidden');
+              concludeWoprSimulation();
+            }, 2200);
+          }
+        }, 55);
+      }
+
+      state.tttTimer = setTimeout(stepSlowGame, 380);
     }
 
     function concludeWoprSimulation() {
@@ -2139,8 +2139,10 @@
     function resetSystemToDefcon5(fromSimulation = false) {
       if (state.tttTimer) {
         clearTimeout(state.tttTimer);
+        clearInterval(state.tttTimer);
         state.tttTimer = null;
       }
+
       state.phase = 'MONITORING';
       state.missiles = [];
       state.detonations = [];
@@ -2157,16 +2159,13 @@
       document.getElementById('tttOverlay')?.classList.add('hidden');
       document.getElementById('woprLessonOverlay')?.classList.add('hidden');
       document.getElementById('mainWorkspace')?.classList.remove('glitch-active');
-
-      const hudTopLeft = document.getElementById('mapHudTopLeft');
-      hudTopLeft?.classList.remove('hidden');
-      if (hudTopLeft) hudTopLeft.style.top = '12px';
+      document.getElementById('mapHudTopLeft')?.classList.remove('hidden');
 
       resetCameraToGlobal();
       updateDefconUI(5);
 
       if (fromSimulation) {
-        addThreatLog('WOPR SIMULATION TERMINATED', 'All launch keys disengaged. NORAD returned to peacetime DEFCON 5 watch.', 5, true);
+        addThreatLog('WOPR SIMULATION TERMINATED', 'All simulated launch keys disengaged. NORAD returned to peacetime DEFCON 5 watch.', 5, true);
         queueTerminalLine('> SYSTEM RESET: DEFCON 5 PEACETIME SURVEILLANCE ACTIVE.');
       } else {
         queueTerminalLine('> MANUAL OVERRIDE: SYSTEM RESET TO DEFCON 5.');
@@ -2510,7 +2509,7 @@
       const trackEl = document.getElementById('trackCounter');
       if (trackEl) trackEl.textContent = `${state.tracks.length + SUB_PATROL_ZONES.length + state.missiles.length} OBJ`;
 
-      // Realistic slow autonomous pacing (16–24 seconds between crisis events)
+      // Paced autonomous TV loop scheduler (16–24 seconds between events)
       if (state.autoLoop && state.phase === 'MONITORING' && now >= state.nextEventTime) {
         triggerRandomThreatEvent(false);
         state.nextEventTime = now + 16000 + Math.random() * 8000;
@@ -2521,9 +2520,184 @@
     }
 
     // =========================================================================
-    // 10. UI CONTROLS, ICAL MODAL HANDLERS & BOOT SEQUENCE
+    // 10. UI CONTROLS, TV REMOTE D-PAD NAVIGATION & BOOT SEQUENCE
     // =========================================================================
+    const dpadState = {
+      activeEl: null,
+      hideTimer: null
+    };
+
+    function getDpadCandidates() {
+      const modal = document.getElementById('icalModal');
+      const scope = (modal && !modal.classList.contains('hidden')) ? modal : document;
+      return Array.from(scope.querySelectorAll('[data-dpad="true"]')).filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && !el.disabled;
+      });
+    }
+
+    function setDpadFocus(el, playSound = true) {
+      document.querySelectorAll('.dpad-focus').forEach((node) => node.classList.remove('dpad-focus'));
+      if (!el) {
+        dpadState.activeEl = null;
+        return;
+      }
+      dpadState.activeEl = el;
+      el.classList.add('dpad-focus');
+      el.focus({ preventScroll: true });
+      if (playSound) audio.playBeep(680, 0.035, 'square', 0.045);
+
+      if (dpadState.hideTimer) clearTimeout(dpadState.hideTimer);
+      dpadState.hideTimer = setTimeout(() => {
+        if (dpadState.activeEl && document.activeElement !== document.getElementById('icalUrlInput1') && document.activeElement !== document.getElementById('icalUrlInput2')) {
+          dpadState.activeEl.classList.remove('dpad-focus');
+        }
+      }, 15000);
+    }
+
+    function moveDpadFocus(direction) {
+      const candidates = getDpadCandidates();
+      if (candidates.length === 0) return;
+
+      if (!dpadState.activeEl || !candidates.includes(dpadState.activeEl)) {
+        const defaultEl = candidates.find((el) => el.id === 'btnTriggerEvent') || candidates[0];
+        setDpadFocus(defaultEl, true);
+        return;
+      }
+
+      const curRect = dpadState.activeEl.getBoundingClientRect();
+      const cx = curRect.left + curRect.width * 0.5;
+      const cy = curRect.top + curRect.height * 0.5;
+
+      let bestEl = null;
+      let bestScore = Infinity;
+
+      for (const el of candidates) {
+        if (el === dpadState.activeEl) continue;
+        const r = el.getBoundingClientRect();
+        const tx = r.left + r.width * 0.5;
+        const ty = r.top + r.height * 0.5;
+        const dx = tx - cx;
+        const dy = ty - cy;
+
+        let valid = false;
+        let primaryDist = 0;
+        let perpDist = 0;
+
+        if (direction === 'RIGHT' && dx > 8) {
+          valid = true;
+          primaryDist = dx;
+          perpDist = Math.abs(dy);
+        } else if (direction === 'LEFT' && dx < -8) {
+          valid = true;
+          primaryDist = -dx;
+          perpDist = Math.abs(dy);
+        } else if (direction === 'DOWN' && dy > 8) {
+          valid = true;
+          primaryDist = dy;
+          perpDist = Math.abs(dx);
+        } else if (direction === 'UP' && dy < -8) {
+          valid = true;
+          primaryDist = -dy;
+          perpDist = Math.abs(dx);
+        }
+
+        if (valid) {
+          // Heavily favor elements aligned along the movement axis
+          const score = primaryDist + perpDist * 2.4;
+          if (score < bestScore) {
+            bestScore = score;
+            bestEl = el;
+          }
+        }
+      }
+
+      // Wrap horizontally if at the edge of a row
+      if (!bestEl && (direction === 'LEFT' || direction === 'RIGHT')) {
+        const idx = candidates.indexOf(dpadState.activeEl);
+        const nextIdx = direction === 'RIGHT'
+          ? (idx + 1) % candidates.length
+          : (idx - 1 + candidates.length) % candidates.length;
+        bestEl = candidates[nextIdx];
+      }
+
+      if (bestEl) {
+        setDpadFocus(bestEl, true);
+      }
+    }
+
+    function bindDpadNavigation() {
+      document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('icalModal');
+        const modalOpen = modal && !modal.classList.contains('hidden');
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTypingInput = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+
+        if (e.key === 'Escape' || e.key === 'Backspace') {
+          if (modalOpen && !isTypingInput) {
+            e.preventDefault();
+            modal.classList.add('hidden');
+            setDpadFocus(document.getElementById('btnIcalConfig'), true);
+            return;
+          }
+        }
+
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          moveDpadFocus('UP');
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          moveDpadFocus('DOWN');
+        } else if (e.key === 'ArrowLeft') {
+          if (!isTypingInput) {
+            e.preventDefault();
+            moveDpadFocus('LEFT');
+          }
+        } else if (e.key === 'ArrowRight') {
+          if (!isTypingInput) {
+            e.preventDefault();
+            moveDpadFocus('RIGHT');
+          }
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          if (isTypingInput && e.key === ' ') return;
+          if (dpadState.activeEl && document.body.contains(dpadState.activeEl)) {
+            if (isTypingInput && e.key === 'Enter') {
+              e.preventDefault();
+              document.getElementById('btnSaveIcalUrl')?.click();
+              return;
+            }
+            e.preventDefault();
+            audio.playBeep(960, 0.055, 'square', 0.07);
+            dpadState.activeEl.click();
+          }
+        }
+      });
+
+      // Clear D-pad focus highlight when using mouse/touch pointer
+      document.addEventListener('pointerdown', () => {
+        if (dpadState.activeEl) {
+          dpadState.activeEl.classList.remove('dpad-focus');
+        }
+      });
+    }
+
     function bindControls() {
+      bindDpadNavigation();
+
+      // Allow selecting any DEFCON tier directly via D-pad OK or click
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        document.getElementById(`defcon-${lvl}`)?.addEventListener('click', () => {
+          if (lvl === 1) {
+            if (state.phase === 'MONITORING') startDefcon1WarSimulation();
+          } else {
+            if (state.phase !== 'MONITORING') {
+              resetSystemToDefcon5(false);
+            }
+            setDefcon(lvl, `MANUAL SELECT DEFCON ${lvl}`);
+          }
+        });
+      }
+
       document.getElementById('btnAudioToggle')?.addEventListener('click', () => {
         const muted = audio.toggleMute();
         const icon = document.getElementById('audioIcon');
@@ -2567,10 +2741,12 @@
         if (input1) input1.value = u1;
         if (input2) input2.value = u2;
         modal?.classList.remove('hidden');
+        setTimeout(() => setDpadFocus(document.getElementById('btnSaveIcalUrl'), false), 40);
       });
 
       document.getElementById('btnCloseIcalModal')?.addEventListener('click', () => {
         modal?.classList.add('hidden');
+        setDpadFocus(document.getElementById('btnIcalConfig'), false);
       });
 
       document.getElementById('btnClearIcalUrls')?.addEventListener('click', () => {
@@ -2590,7 +2766,10 @@
           localStorage.setItem(ICAL_STORAGE_KEY_2, (input2?.value || '').trim());
         } catch (e) {}
         syncDualIcalFeeds(true);
-        setTimeout(() => modal?.classList.add('hidden'), 900);
+        setTimeout(() => {
+          modal?.classList.add('hidden');
+          setDpadFocus(document.getElementById('btnIcalConfig'), false);
+        }, 900);
       });
     }
 
